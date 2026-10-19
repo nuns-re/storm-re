@@ -53,6 +53,30 @@ Global: `--db`, `--mcp`, `--json`, `--quiet`, `--timeout`, `--no-cache`.
 Exit codes: `0` ok, `1` usage, `2` not found/ambiguous, `3` backend, `4` diff
 target missing, `5` database.
 
+## MCP server
+
+```sh
+bin/storm-re-mcp --db ~/.local/share/storm-re/storm-re.db
+```
+
+Stdio, no third-party packages. Tools: `storm_resolve`, `storm_decomp`,
+`storm_xrefs`, `storm_diff`, `storm_map`, `storm_find`, `storm_show`,
+`storm_builds`, `storm_stat`. Each tool runs the CLI with `--json`, so the MCP
+and CLI cannot drift. Responses are capped at 48 KB.
+
+Register it (do not restart a running Ghost Brain service just to load it):
+
+```json
+"storm-re": {
+  "type": "stdio",
+  "command": "/home/hbarorhp/storm-re/bin/storm-re-mcp",
+  "args": ["--db", "/home/hbarorhp/.local/share/storm-re/storm-re.db"]
+}
+```
+
+`resolve`, `show`, `stat`, and symbol `find` work with Ghidra down; `decomp`
+and `xrefs` need it only on a cache miss.
+
 ## Builds
 
 `s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`,
@@ -82,7 +106,7 @@ Trilogy-mediated edge, then an equal RVA. `index` stores the bounded summary, so
 PYTHONPATH=src:tests python3 -m unittest discover -s tests -p 'test_*.py'
 
 # live (needs DB + MCP)
-STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 -v
+STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 tests.test_live_phase2 -v
 
 # live, human-readable
 tests/live_smoke.sh
