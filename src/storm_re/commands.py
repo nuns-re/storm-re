@@ -25,6 +25,9 @@ from .writesites import write_sites as analyze_write_sites
 from .inputpath import analyze_input_path
 from .frametick import analyze_frame_tick
 from .netsession import analyze_net_session
+from .scenedispatch import analyze_scene_dispatch
+from .patchdiff import analyze_patch_diff
+from .export import build_report, write_report
 from .symbolize import symbolize_code
 from .text import fmt_addr, one_line, truncate
 from .decomp import load_decomp
@@ -886,6 +889,84 @@ def cmd_net_session(args) -> int:
     for note in result["notes"]:
         lines.append(f"note: {note}")
     emit(args, result, "\n".join(lines))
+    return 0
+
+
+def cmd_scene_dispatch(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_scene_dispatch(db, client, args.build, limit=args.limit, seeds=args.seeds)
+    rows = [
+        [f["role"], f["name"], f["rva"], len(f["strings"]), len(f["stage_names"]), len(f["callers"])]
+        for f in result["functions"]
+    ]
+    stats = result["stats"]
+    lines = [
+        f"build    {result['build']}",
+        f"scan     {stats['seeds_analyzed']} analyzed, {stats['seeds_failed']} failed; "
+        f"{stats['functions']} functions, {stats['stage_names']} stage names",
+        "",
+        _table(["role", "function", "rva", "strings", "stages", "callers"], rows)
+        if rows
+        else "no scene functions found",
+    ]
+    if result["message_lookup"]:
+        ml = result["message_lookup"]
+        lines.append(f"message  {ml['name']}  {ml['rva']}  callers={len(ml['callers'])}")
+    for sid in result["scene_ids"]:
+        lines.append(f"scene id {sid['id']}  {sid['name']}  ({sid['source']}, {sid['confidence']})")
+    for note in result["notes"]:
+        lines.append(f"note: {note}")
+    emit(args, result, "\n".join(lines))
+    return 0
+
+
+def cmd_patch_diff(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_patch_diff(
+        db, client, args.from_build, args.to_build,
+        limit=args.limit, seeds=args.seeds, include_same=args.include_same,
+    )
+    rows = [
+        [
+            p["name"],
+            p["from"]["rva"],
+            p["to"]["rva"],
+            f"{p['similarity']:.3f}",
+            "yes" if p["signature_equal"] else "no",
+            "CHANGED" if p["changed"] else "same",
+        ]
+        for p in result["pairs"]
+    ]
+    stats = result["stats"]
+    lines = [
+        f"from     {result['from_build']}",
+        f"to       {result['to_build']}",
+        f"compared {stats['compared']}  changed {stats['changed']}  same {stats['same']}  failed {stats['failed']}",
+        "",
+        _table(["function", "from", "to", "sim", "sig", "state"], rows)
+        if rows
+        else "no common functions compared",
+    ]
+    for note in result["notes"]:
+        lines.append(f"note: {note}")
+    emit(args, result, "\n".join(lines))
+    return 0
+
+
+def cmd_export(args) -> int:
+    db = open_db(args)
+    markdown, meta = build_report(
+        db, args.topic, build=args.build, limit=args.limit, include_code=args.code
+    )
+    out = args.out or f"storm-re-{args.topic}.md"
+    path = write_report(markdown, out)
+    payload = {**meta, "path": path}
+    if getattr(args, "json", False):
+        emit(args, payload, "")
+    else:
+        print(f"wrote {path} ({meta['bytes']} bytes, {len(meta['entries'])} entries)")
     return 0
 
 

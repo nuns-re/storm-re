@@ -8,10 +8,10 @@ from storm_re import mcp_server
 
 
 class ToolSchemaTests(unittest.TestCase):
-    def test_fifteen_tools(self):
+    def test_eighteen_tools(self):
         names = [t["name"] for t in mcp_server.TOOLS]
-        self.assertEqual(len(names), 15)
-        self.assertEqual(len(set(names)), 15)
+        self.assertEqual(len(names), 18)
+        self.assertEqual(len(set(names)), 18)
         self.assertIn("storm_show", names)
         self.assertIn("storm_symbolize", names)
         self.assertIn("storm_state_surface", names)
@@ -19,6 +19,9 @@ class ToolSchemaTests(unittest.TestCase):
         self.assertIn("storm_input_path", names)
         self.assertIn("storm_frame_tick", names)
         self.assertIn("storm_net_session", names)
+        self.assertIn("storm_scene_dispatch", names)
+        self.assertIn("storm_patch_diff", names)
+        self.assertIn("storm_export", names)
         for tool in mcp_server.TOOLS:
             self.assertTrue(tool["description"])
             self.assertEqual(tool["inputSchema"]["type"], "object")
@@ -30,7 +33,7 @@ class ToolSchemaTests(unittest.TestCase):
 
     def test_tools_list(self):
         resp = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 15)
+        self.assertEqual(len(resp["result"]["tools"]), 18)
 
     def test_unknown_tool(self):
         resp = mcp_server.handle_request(
@@ -76,6 +79,26 @@ class ArgvTests(unittest.TestCase):
             None, None,
         )
         self.assertIn("--map", argv)
+
+    def test_export(self):
+        argv = mcp_server.build_argv(
+            "storm_export", {"topic": "input", "out": "-", "limit": 5}, None, None
+        )
+        self.assertEqual(argv[0], "export")
+        self.assertIn("--out", argv)
+
+    def test_patch_diff(self):
+        argv = mcp_server.build_argv(
+            "storm_patch_diff", {"from_build": "s4", "to_build": "s4-debug", "limit": 5},
+            None, None,
+        )
+        self.assertEqual(argv[0], "patch_diff")
+        self.assertIn("--from", argv)
+
+    def test_scene_dispatch(self):
+        argv = mcp_server.build_argv("storm_scene_dispatch", {"build": "s4", "limit": 5}, None, None)
+        self.assertEqual(argv[0], "scene_dispatch")
+        self.assertIn("--limit", argv)
 
     def test_net_session(self):
         argv = mcp_server.build_argv("storm_net_session", {"build": "s4", "limit": 5}, None, None)

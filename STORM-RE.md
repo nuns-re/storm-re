@@ -5,7 +5,7 @@ Storm-aware layer in front of `pyghidra-mcp`. It resolves names and addresses,
 symbolizes decompiled code, maps functions across builds, and extracts rollback
 state surfaces.
 
-- MCP server name: **`storm-re`** (15 tools), registered in `~/ghost-brain/mcp.json`
+- MCP server name: **`storm-re`** (18 tools), registered in `~/ghost-brain/mcp.json`
 - CLI: `~/storm-re/bin/storm-re` (same behavior as the MCP)
 - DB: `~/.local/share/storm-re/storm-re.db`
 - Repo/specs: `~/storm-re/` (`SPEC-phase0.md` … `SPEC-phase3*.md`)
@@ -35,6 +35,9 @@ resolve → show / symbolize → state_surface / write_sites → decomp → diff
 | Input chain map | `storm_input_path` | `input_path` | 3+ decompiles |
 | Timer/frame scan | `storm_frame_tick` | `frame_tick` | N seeds, cache-first |
 | Steam/net surface | `storm_net_session` | `net_session` | N seeds + imports |
+| Story dispatch | `storm_scene_dispatch` | `scene_dispatch` | N seeds |
+| Batch build diff | `storm_patch_diff` | `patch_diff` | 2N decompiles |
+| Markdown report | `storm_export` | `export` | SQLite + cached maps |
 | Symbol search | `storm_find` | `find` | local (symbol mode) |
 | Builds and shas | `storm_builds` | `builds` | local |
 | Cache/BSim/index stats | `storm_stat` | `stat` | local |
@@ -110,6 +113,25 @@ confirm with a runtime frame trace.
 `net_session` classifies `ccNetFreeBattleSync` functions as send/recv/tick/init/
 buffer, lists the Steam imports, and separates game-sync from transport.
 Direction is name-inferred; confirm with a net trace.
+
+### Story dispatch, mod diff, reports
+
+```text
+storm_scene_dispatch build=s4 limit=15
+storm_patch_diff --from s4 --to s4-debug --limit 5
+storm_export input --out /tmp/input.md
+```
+
+`scene_dispatch` resolves the scene manager, `ccMessageManager::GetMessageParam`,
+`Movie::Invoke` and stage-name lookups. Boss ids 0x5300/0x5301 are runtime ids,
+not exe addresses.
+
+`patch_diff` compares common game symbols across two builds (signature, line
+similarity, callee delta). Clean-vs-modded exe needs the clean exe imported and
+registered as a build; the current registry has the modded NSUNS1 import only.
+
+`export` writes a markdown report from indexed facts and cached maps. It never
+invents prose; missing/error entries are counted as skipped.
 
 ### Story / UI work
 

@@ -27,6 +27,12 @@ echo "== frame tick"
 $RUN frame_tick -b s4 --limit 10
 echo "== net session"
 $RUN net_session -b s4 --limit 10
+echo "== scene dispatch"
+$RUN scene_dispatch -b s4 --limit 10
+echo "== patch diff"
+$RUN patch_diff --from s4 --to s4-debug --limit 3
+echo "== export"
+$RUN export input --out /tmp/storm-re-input-smoke.md --limit 5
 echo "== find"
 $RUN find ChangeAction -b s4 --limit 5
 echo "== stat"

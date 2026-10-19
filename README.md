@@ -31,6 +31,9 @@ bin/storm-re write_sites ccPlayer --offset 0xCC0 -b s4 --limit 20
 bin/storm-re input_path -b s4
 bin/storm-re frame_tick -b s4 --limit 20
 bin/storm-re net_session -b s4 --limit 20
+bin/storm-re scene_dispatch -b s4 --limit 15
+bin/storm-re patch_diff --from s4 --to s4-debug --limit 5
+bin/storm-re export input --out docs/research/input.md
 bin/storm-re find ChangeAction
 ```
 
@@ -58,6 +61,9 @@ tailnet MCP.
 | `input_path` | pad poll → CtrlInputPad → gates → ChangeAction |
 | `frame_tick` | timer idioms and per-frame constants |
 | `net_session` | Steam/net-session send/recv/tick surface |
+| `scene_dispatch` | story scene/message dispatch and boss ids |
+| `patch_diff --from A --to B` | batch function diff between builds |
+| `export <topic> --out FILE` | markdown report from indexed facts |
 | `find <query>` | symbol index, strings, or code search |
 | `stat` | cache hit/size/savings |
 
@@ -74,8 +80,9 @@ bin/storm-re-mcp --db ~/.local/share/storm-re/storm-re.db
 Stdio, no third-party packages. Tools: `storm_resolve`, `storm_decomp`,
 `storm_xrefs`, `storm_diff`, `storm_map`, `storm_find`, `storm_show`,
 `storm_builds`, `storm_stat`, `storm_symbolize`, `storm_state_surface`,
-`storm_write_sites`, `storm_input_path`, `storm_frame_tick`,
-`storm_net_session`. Each tool runs the CLI with `--json`, so the MCP
+`storm_write_sites`, `storm_input_path`, `storm_frame_tick`, `storm_net_session`,
+`storm_scene_dispatch`, `storm_patch_diff`, `storm_export`. Each tool runs the
+CLI with `--json`, so the MCP
 and CLI cannot drift. Responses are capped at 48 KB.
 
 Register it (do not restart a running Ghost Brain service just to load it):
@@ -129,7 +136,8 @@ PYTHONPATH=src:tests python3 -m unittest discover -s tests -p 'test_*.py'
 # live (needs DB + MCP)
 STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 tests.test_live_phase2 tests.test_live_phase3 tests.test_live_phase3_surface tests.test_live_phase3_writesites \
     tests.test_live_phase3_inputpath tests.test_live_phase3_frametick \
-    tests.test_live_phase3_netsession -v
+    tests.test_live_phase3_netsession tests.test_live_phase3_scenedispatch \
+    tests.test_live_phase3_patchdiff tests.test_live_phase3_export -v
 
 # live, human-readable
 tests/live_smoke.sh
@@ -149,4 +157,5 @@ tests/live_smoke.sh
 See `SPEC-phase0.md`, `SPEC-phase1.md` and `SPEC-phase2.md` for the contracts.
 `SPEC-phase3.md` is the living roadmap for the Storm-specific tools
 (`symbolize`, `state_surface`, `write_sites`, `input_path`, `frame_tick`,
-`net_session`, `scene_dispatch`, `patch_diff`, `export`).
+`net_session`, `scene_dispatch`, `patch_diff`, `export`). All are implemented;
+future work is refinement, not a new phase.

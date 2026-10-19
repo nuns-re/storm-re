@@ -282,6 +282,64 @@ TOOLS = [
         },
     },
     {
+        "name": "storm_scene_dispatch",
+        "description": (
+            "Story scene dispatch: scene-manager functions, message lookup, "
+            "stage-name strings, and the known boss root/IA ids (0x5300/0x5301). "
+            "Direct edges are verified; vtable dispatch is inferred."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "build": {"type": "string", "description": "Default s4"},
+                "limit": {"type": "integer", "description": "Max seeds, default 20"},
+                "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "storm_patch_diff",
+        "description": (
+            "Batch function diff between two builds: common symbol names, "
+            "independent RVAs, signature equality, line similarity and symbolic "
+            "callee deltas. For clean-vs-modded exe, import the clean exe and add "
+            "it as a build alias first."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "from_build": {"type": "string"},
+                "to_build": {"type": "string"},
+                "limit": {"type": "integer", "description": "Max functions, default 20"},
+                "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
+                "include_same": {"type": "boolean"},
+            },
+            "required": ["from_build", "to_build"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "storm_export",
+        "description": (
+            "Write a compact markdown report for an indexed topic (input, combat, "
+            "net, story, frame, replay, render, or a name substring). Uses SQLite "
+            "index facts and cached cross-build maps; no Ghidra call."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string"},
+                "build": {"type": "string"},
+                "out": {"type": "string", "description": "Output path, or - for stdout"},
+                "limit": {"type": "integer", "description": "Max entries, default 50"},
+                "include_code": {"type": "boolean"},
+            },
+            "required": ["topic"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "storm_builds",
         "description": "List build aliases, Ghidra programs, SHA-256, image base, symbol and cache counts.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -412,6 +470,29 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
             argv += ["--seeds", str(args["seeds"])]
         if args.get("include_imports") is False:
             argv.append("--no-imports")
+    elif name == "storm_scene_dispatch":
+        argv = ["scene_dispatch", "-b", args.get("build", "s4"), "--limit", str(int(args.get("limit", 20)))]
+        if args.get("seeds"):
+            argv += ["--seeds", str(args["seeds"])]
+    elif name == "storm_patch_diff":
+        argv = [
+            "patch_diff",
+            "--from", _req(args, "from_build"),
+            "--to", _req(args, "to_build"),
+            "--limit", str(int(args.get("limit", 20))),
+        ]
+        if args.get("seeds"):
+            argv += ["--seeds", str(args["seeds"])]
+        if args.get("include_same"):
+            argv.append("--include-same")
+    elif name == "storm_export":
+        argv = ["export", _req(args, "topic"), "--limit", str(int(args.get("limit", 50)))]
+        if args.get("build"):
+            argv += ["--build", str(args["build"])]
+        if args.get("out"):
+            argv += ["--out", str(args["out"])]
+        if args.get("include_code"):
+            argv.append("--code")
     elif name == "storm_builds":
         argv = ["builds"]
     else:  # storm_stat

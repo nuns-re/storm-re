@@ -72,7 +72,7 @@ class LiveMCPTests(unittest.TestCase):
         )
         self.proc.stdin.flush()
         resp = self.rpc("tools/list")
-        self.assertEqual(len(resp["result"]["tools"]), 15)
+        self.assertEqual(len(resp["result"]["tools"]), 18)
 
     def test_02_resolve_local(self):
         is_error, data = self.call(

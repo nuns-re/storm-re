@@ -124,6 +124,28 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-imports", action="store_true")
     sp.set_defaults(func=commands.cmd_net_session)
 
+    sp = sub.add_parser("scene_dispatch", parents=[common], help="story scene/message dispatch")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--limit", type=int, default=20)
+    sp.add_argument("--seeds", help="comma-separated explicit functions")
+    sp.set_defaults(func=commands.cmd_scene_dispatch)
+
+    sp = sub.add_parser("patch_diff", parents=[common], help="batch function diff between builds")
+    sp.add_argument("--from", dest="from_build", required=True)
+    sp.add_argument("--to", dest="to_build", required=True)
+    sp.add_argument("--limit", type=int, default=20)
+    sp.add_argument("--seeds", help="comma-separated explicit functions")
+    sp.add_argument("--include-same", action="store_true")
+    sp.set_defaults(func=commands.cmd_patch_diff)
+
+    sp = sub.add_parser("export", parents=[common], help="write a markdown report from indexed facts")
+    sp.add_argument("topic")
+    sp.add_argument("-b", "--build")
+    sp.add_argument("--out", help="output path, or - for stdout")
+    sp.add_argument("--limit", type=int, default=50)
+    sp.add_argument("--code", action="store_true", help="include symbolized/text code")
+    sp.set_defaults(func=commands.cmd_export)
+
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
 

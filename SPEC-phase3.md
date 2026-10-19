@@ -33,9 +33,9 @@ small, tested increment: CLI command → index entry → MCP tool → docs.
 | P1 | `input_path` (done) | pad poll → `ccPlayerPad` → `ChangeAction`, with gates | rollback, input delay |
 | P1 | `frame_tick` (done) | per-frame update entries and timer idioms | rollback determinism |
 | P1 | `net_session` (done) | Steam matchmaking/networking vtable and call sites | rollback transport |
-| P2 | `scene_dispatch` | story scene/boss root dispatch and transition points | story porting |
-| P2 | `patch_diff` | functions changed between a clean exe and a mod | story/mod verification |
-| P2 | `export` | compact markdown report for a topic | docs/research handoff |
+| P2 | `scene_dispatch` (done) | story scene/boss root dispatch and transition points | story porting |
+| P2 | `patch_diff` (done) | functions changed between a clean exe and a mod | story/mod verification |
+| P2 | `export` (done) | compact markdown report for a topic | docs/research handoff |
 | P3 | `string_anchors` | strings → functions → call sites | RE discovery |
 | P3 | `vtable_map` | RTTI/vtable class → methods | UI, net, story |
 
