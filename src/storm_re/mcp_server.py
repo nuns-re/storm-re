@@ -200,6 +200,34 @@ TOOLS = [
         },
     },
     {
+        "name": "storm_write_sites",
+        "description": (
+            "Who writes an address or a root+offset. Address mode uses Ghidra "
+            "xrefs; offset mode scans the class's functions and returns writers/"
+            "readers with size, count, confidence and sample lines. Use this to "
+            "decide when a rollback field changes."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target": {"type": "string", "description": "Address, or root class when offset is used"},
+                "offset": {
+                    "oneOf": [{"type": "integer"}, {"type": "string"}],
+                    "description": "Byte offset, e.g. 3264 or 0xCC0",
+                },
+                "root": {"type": "string", "description": "Root class/function for offset mode"},
+                "build": {"type": "string", "description": "Default s4"},
+                "include_reads": {"type": "boolean"},
+                "include_calls": {"type": "boolean"},
+                "limit": {"type": "integer", "description": "Default 100"},
+                "param": {"type": "string", "description": "Default param_1"},
+                "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
+            },
+            "required": ["target"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "storm_builds",
         "description": "List build aliases, Ghidra programs, SHA-256, image base, symbol and cache counts.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -298,6 +326,21 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
         ]
         if args.get("seeds"):
             argv += ["--seeds", str(args["seeds"])]
+    elif name == "storm_write_sites":
+        argv = ["write_sites", _req(args, "target"), "-b", args.get("build", "s4")]
+        if args.get("offset") is not None:
+            off = args["offset"]
+            off = int(off, 0) if isinstance(off, str) else int(off)
+            argv += ["--offset", str(off)]
+        if args.get("root"):
+            argv += ["--root", str(args["root"])]
+        if args.get("seeds"):
+            argv += ["--seeds", str(args["seeds"])]
+        argv += ["--param", args.get("param", "param_1"), "--limit", str(int(args.get("limit", 100)))]
+        if args.get("include_reads"):
+            argv.append("--include-reads")
+        if args.get("include_calls"):
+            argv.append("--include-calls")
     elif name == "storm_builds":
         argv = ["builds"]
     else:  # storm_stat

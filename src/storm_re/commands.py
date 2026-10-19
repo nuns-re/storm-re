@@ -21,6 +21,7 @@ from .resolve import (
 )
 from .summarize import summarize
 from .surface import analyze as analyze_surface
+from .writesites import write_sites as analyze_write_sites
 from .symbolize import symbolize_code
 from .text import fmt_addr, one_line, truncate
 from .decomp import load_decomp
@@ -702,8 +703,9 @@ def cmd_state_surface(args) -> int:
     stats = result["stats"]
     lines = [
         f"root     {result['root']}",
-        f"build    {result['build']}  ({result['param']})",
-        f"seeds    {stats['seeds_analyzed']} analyzed, {stats['seeds_failed']} failed",
+        f"build    {result['build']}  ({result.get('param') or 'param_1'})",
+        f"seeds    {stats['seeds_analyzed']} analyzed, "
+            f"{stats.get('seeds_matched', 0)} matched, {stats['seeds_failed']} failed",
         f"fields   {stats['fields_total']} total, {stats['writable']} writable, "
         f"{stats['read_only']} read-only  ({stats['reads']} reads, {stats['writes']} writes)",
         "",
@@ -715,6 +717,71 @@ def cmd_state_surface(args) -> int:
         lines.append(f"warnings: {len(result['warnings'])} (see --json)")
     lines.append("note: static inference; confirm with a replay trace/snap.")
     emit(args, {**result, "shown": len(fields)}, "\n".join(lines))
+    return 0
+
+
+def cmd_write_sites(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_write_sites(
+        db,
+        client,
+        args.target,
+        args.build,
+        offset=args.offset,
+        root=args.root,
+        include_reads=args.include_reads,
+        include_calls=args.include_calls,
+        limit=args.limit,
+        seeds=args.seeds,
+        param=args.param,
+    )
+    rows = []
+    for s in result["sites"]:
+        size = s["size"]
+        if isinstance(size, list):
+            size = "/".join(str(x) for x in size) if size else "?"
+        elif size is None:
+            size = "?"
+        rows.append(
+            [
+                s["kind"],
+                s["function"],
+                s["function_rva"],
+                size,
+                s["count"],
+                s["confidence"],
+                one_line(s["sample"], 80),
+            ]
+        )
+    stats = result["stats"]
+    if result["mode"] == "offset":
+        header = [
+            f"root     {result['root']}  + {result['offset']}",
+            f"build    {result['build']}  ({result.get('param') or 'param_1'})",
+        ]
+        detail = (
+            f"seeds    {stats['seeds_analyzed']} analyzed, "
+            f"{stats.get('seeds_matched', 0)} matched, {stats['seeds_failed']} failed"
+        )
+    else:
+        t = result["target"]
+        header = [
+            f"target   {t['build']}  {t['rva']}  {t['name'] or '(no symbol)'}",
+            f"build    {result['build']}",
+        ]
+        detail = f"xrefs    {stats['xrefs_total']} total"
+    lines = header + [
+        detail,
+        f"sites    {stats['sites']}  (writers {stats['writers']}, readers {stats['readers']})",
+        "",
+        _table(["kind", "function", "rva", "size", "n", "conf", "sample"], rows)
+        if rows
+        else "no sites found",
+    ]
+    if result["warnings"]:
+        lines.append(f"warnings: {'; '.join(result['warnings'][:3])}")
+    emit(args, result, "\n".join(lines))
     return 0
 
 

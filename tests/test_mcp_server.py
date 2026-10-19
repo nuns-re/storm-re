@@ -8,13 +8,14 @@ from storm_re import mcp_server
 
 
 class ToolSchemaTests(unittest.TestCase):
-    def test_eleven_tools(self):
+    def test_twelve_tools(self):
         names = [t["name"] for t in mcp_server.TOOLS]
-        self.assertEqual(len(names), 11)
-        self.assertEqual(len(set(names)), 11)
+        self.assertEqual(len(names), 12)
+        self.assertEqual(len(set(names)), 12)
         self.assertIn("storm_show", names)
         self.assertIn("storm_symbolize", names)
         self.assertIn("storm_state_surface", names)
+        self.assertIn("storm_write_sites", names)
         for tool in mcp_server.TOOLS:
             self.assertTrue(tool["description"])
             self.assertEqual(tool["inputSchema"]["type"], "object")
@@ -26,7 +27,7 @@ class ToolSchemaTests(unittest.TestCase):
 
     def test_tools_list(self):
         resp = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 11)
+        self.assertEqual(len(resp["result"]["tools"]), 12)
 
     def test_unknown_tool(self):
         resp = mcp_server.handle_request(
@@ -72,6 +73,16 @@ class ArgvTests(unittest.TestCase):
             None, None,
         )
         self.assertIn("--map", argv)
+
+    def test_write_sites(self):
+        argv = mcp_server.build_argv(
+            "storm_write_sites",
+            {"target": "ccPlayer", "offset": "0xCC0", "build": "s4", "include_reads": True},
+            None, None,
+        )
+        self.assertEqual(argv[0], "write_sites")
+        self.assertIn("--offset", argv)
+        self.assertIn("--include-reads", argv)
 
     def test_state_surface(self):
         argv = mcp_server.build_argv(

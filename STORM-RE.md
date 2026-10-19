@@ -1,0 +1,133 @@
+# storm-re: agent context (Ghost Brain)
+
+Use this before raw Ghidra work. `storm-re` is the build-verified, cached,
+Storm-aware layer in front of `pyghidra-mcp`. It resolves names and addresses,
+symbolizes decompiled code, maps functions across builds, and extracts rollback
+state surfaces.
+
+- MCP server name: **`storm-re`** (12 tools), registered in `~/ghost-brain/mcp.json`
+- CLI: `~/storm-re/bin/storm-re` (same behavior as the MCP)
+- DB: `~/.local/share/storm-re/storm-re.db`
+- Repo/specs: `~/storm-re/` (`SPEC-phase0.md` … `SPEC-phase3*.md`)
+
+## Rule of thumb
+
+Do not start with `decompile_function` or `list_xrefs`. Ask `storm-re` first;
+fall back to the raw `ghidra` MCP only when it cannot answer.
+
+```text
+resolve → show / symbolize → state_surface / write_sites → decomp → diff
+```
+
+## Tool selection
+
+| Need | MCP tool | CLI | Cost |
+|---|---|---|---|
+| What is this VA/RVA/name? | `storm_resolve` | `resolve` | local, no Ghidra |
+| Read a hot function now | `storm_show` | `show` | local SQLite |
+| Readable decompile | `storm_symbolize` | `symbolize` | cache/one decompile |
+| Callers/callees/data refs | `storm_xrefs` | `xrefs` | cache/one decompile |
+| Bounded decompile summary | `storm_decomp` | `decomp` | cache-first |
+| Compare two builds | `storm_diff` | `diff --map` | 2 decompiles |
+| Find the counterpart RVA | `storm_map` | `map` | local BSim edges |
+| Rollback field manifest | `storm_state_surface` | `state_surface` | N seeds, cache-first |
+| Who writes this field? | `storm_write_sites` | `write_sites` | N seeds or xrefs |
+| Symbol search | `storm_find` | `find` | local (symbol mode) |
+| Builds and shas | `storm_builds` | `builds` | local |
+| Cache/BSim/index stats | `storm_stat` | `stat` | local |
+
+`resolve`, `show`, `stat`, `builds`, symbol `find`, and cached `symbolize`/
+`state_surface`/`write_sites` work with **Ghidra down**. `decomp`/`xrefs` need
+the backend only on a cache miss.
+
+## Canonical workflows
+
+### Identify and read a function
+
+```text
+storm_resolve  ccPlayer::ChangeAction           build=s4
+storm_show     input                            # if it is in the hot set
+storm_symbolize ccPlayer::ChangeAction          # readable code
+storm_decomp   ccPlayer::ChangeAction detail=sig
+storm_xrefs    ccPlayer::ChangeAction direction=to limit=40
+```
+
+Use a **full name** (`ccPlayer::ChangeAction`). A short name like `ChangeAction`
+is ambiguous (three classes) and returns exit 2 with candidates.
+
+### Cross-build work (1.09 ↔ 1.06 ↔ 1.07)
+
+```text
+storm_map  ccPlayer::ChangeAction from=s4 to=s4-debug
+storm_diff ccPlayer::ChangeAction from=s4 to=s4-debug --map
+```
+
+`map` prefers an exact same-name symbol, then a direct BSim edge, then a
+Trilogy-mediated edge, then the same RVA. Always report `method`, `score` and
+`confidence`. A 1.06 name can be a false positive; the BSim edge is the check.
+
+### Rollback state surface
+
+```text
+storm_state_surface ccPlayer limit=20
+storm_write_sites   ccPlayer offset=0xCC0 limit=20
+storm_write_sites   ccPlayer offset=0xC8C include_reads=true
+```
+
+Known anchors from `RE-REFERENCE.md`: `+0xCC0` current action, `+0xCC4`
+previous action, `+0xC8C` char id, `+0x218` pad/struct. Static results are
+`inferred`; confirm with a replay `trace`/`snap` or an in-game probe before
+calling a field `CONFIRMED`.
+
+### Address xrefs (data or code)
+
+```text
+storm_write_sites 0x1416663c8 include_reads=true limit=50
+```
+
+This calls Ghidra `list_xrefs`; a data address can have thousands of refs, so
+use `limit` and `include_reads` deliberately. Default is writes only.
+
+### Story / UI work
+
+```text
+storm_show    story
+storm_symbolize ccMessageManager::GetMessageParam
+storm_state_surface ccBattle limit=20
+```
+
+Story scene roots and message lookup are in `RE-REFERENCE.md`; use `resolve`
+before reading a decompile, and `symbolize` before quoting code.
+
+## Build aliases
+
+`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`,
+`s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64).
+
+Limits: `s4-107` has only the manual names and no BSim export; the 1.06 BSim
+export is partial; `trilogy` is name/BSim target only, not a PC runtime.
+
+## Output contract
+
+Every non-trivial answer carries `build`, `program`/`sha256`, `rva`, `va`,
+`name`, `confidence` and `source`. Report those with the result. If a command
+fails, do not guess: `code 2` is not found/ambiguous, `3` is backend, `4` is a
+missing diff target.
+
+## Traps
+
+- Pointer arithmetic is scaled: `param_1[0x198]` with `longlong*` is byte
+  `0xCC0`; `(longlong)param_1 + 0xcc4` is `0xCC4`. `state_surface` handles this;
+  do not hand-convert.
+- The same RVA in two builds is not the same function. Use `map`/`diff --map`.
+- `diff` compares decompiled text, so renamed locals lower similarity.
+- `DAT_` names are sparse; `symbolize` will leave most data globals unchanged.
+- A nucc name can be wrong despite `high`; the mapping exposes source and
+  confidence, so challenge it.
+- `find --mode code --semantic` is untested; symbol search is the useful path.
+
+## Reporting
+
+Put addresses and names in backticks. Mark claims `CONFIRMED`, `REJECTED` or
+`UNPROVEN`; static analysis is `inferred`. Include the build and SHA prefix so a
+wrong-build result is visible.

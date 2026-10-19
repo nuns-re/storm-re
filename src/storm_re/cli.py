@@ -93,6 +93,18 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--max-fields", type=int, default=120)
     sp.set_defaults(func=commands.cmd_state_surface)
 
+    sp = sub.add_parser("write_sites", parents=[common], help="who writes an address or root+offset")
+    sp.add_argument("target", help="address, or root class when --offset is used")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--offset", type=lambda s: int(s, 0), default=None, help="byte offset, e.g. 0xCC0")
+    sp.add_argument("--root", help="root class/function for offset mode")
+    sp.add_argument("--seeds", help="comma-separated explicit functions")
+    sp.add_argument("--param", default="param_1")
+    sp.add_argument("--include-reads", action="store_true")
+    sp.add_argument("--include-calls", action="store_true")
+    sp.add_argument("--limit", type=int, default=100)
+    sp.set_defaults(func=commands.cmd_write_sites)
+
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
 
