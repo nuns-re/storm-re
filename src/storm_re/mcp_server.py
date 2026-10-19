@@ -228,6 +228,60 @@ TOOLS = [
         },
     },
     {
+        "name": "storm_input_path",
+        "description": (
+            "Map the pad input chain: XInput poll -> ccPlayerPad -> "
+            "CtrlInputPad -> vfunc gates -> ChangeAction. Returns resolved seeds, "
+            "verified direct call edges, gate addresses, button bits, and the "
+            "known indirect chain. The vfunc hop is reported, not invented."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "build": {"type": "string", "description": "Default s4"},
+                "depth": {"type": "integer", "description": "Path search depth, default 1"},
+                "limit": {"type": "integer", "description": "Max nodes, default 80"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "storm_frame_tick",
+        "description": (
+            "Scan per-frame functions for the 30/fps state-timer idiom, the "
+            "nuccSys+0x942 scaling byte, and per-frame +=/*= constants that are "
+            "the real 60 FPS risk. Heuristic; confirm with a runtime frame trace."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "build": {"type": "string", "description": "Default s4"},
+                "limit": {"type": "integer", "description": "Max seed functions, default 30"},
+                "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "storm_net_session",
+        "description": (
+            "Map the Steam/net-session surface: ccNetFreeBattleSync send/recv/"
+            "tick functions, their verified call edges, transport vs game-sync "
+            "layers, and the Steam imports. Direction is name-inferred; confirm "
+            "the real path with a net trace."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "build": {"type": "string", "description": "Default s4"},
+                "limit": {"type": "integer", "description": "Max seed functions, default 25"},
+                "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
+                "include_imports": {"type": "boolean", "description": "Default true"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "storm_builds",
         "description": "List build aliases, Ghidra programs, SHA-256, image base, symbol and cache counts.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -341,6 +395,23 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
             argv.append("--include-reads")
         if args.get("include_calls"):
             argv.append("--include-calls")
+    elif name == "storm_input_path":
+        argv = [
+            "input_path",
+            "-b", args.get("build", "s4"),
+            "--depth", str(int(args.get("depth", 1))),
+            "--limit", str(int(args.get("limit", 80))),
+        ]
+    elif name == "storm_frame_tick":
+        argv = ["frame_tick", "-b", args.get("build", "s4"), "--limit", str(int(args.get("limit", 30)))]
+        if args.get("seeds"):
+            argv += ["--seeds", str(args["seeds"])]
+    elif name == "storm_net_session":
+        argv = ["net_session", "-b", args.get("build", "s4"), "--limit", str(int(args.get("limit", 25)))]
+        if args.get("seeds"):
+            argv += ["--seeds", str(args["seeds"])]
+        if args.get("include_imports") is False:
+            argv.append("--no-imports")
     elif name == "storm_builds":
         argv = ["builds"]
     else:  # storm_stat

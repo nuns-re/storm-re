@@ -105,6 +105,25 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--limit", type=int, default=100)
     sp.set_defaults(func=commands.cmd_write_sites)
 
+    sp = sub.add_parser("input_path", parents=[common], help="map the pad input chain")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--depth", type=int, default=1)
+    sp.add_argument("--limit", type=int, default=80)
+    sp.set_defaults(func=commands.cmd_input_path)
+
+    sp = sub.add_parser("frame_tick", parents=[common], help="timer idioms and per-frame constants")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--limit", type=int, default=30)
+    sp.add_argument("--seeds", help="comma-separated explicit functions")
+    sp.set_defaults(func=commands.cmd_frame_tick)
+
+    sp = sub.add_parser("net_session", parents=[common], help="Steam/net-session surface")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--limit", type=int, default=25)
+    sp.add_argument("--seeds", help="comma-separated explicit functions")
+    sp.add_argument("--no-imports", action="store_true")
+    sp.set_defaults(func=commands.cmd_net_session)
+
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
 

@@ -5,7 +5,7 @@ Storm-aware layer in front of `pyghidra-mcp`. It resolves names and addresses,
 symbolizes decompiled code, maps functions across builds, and extracts rollback
 state surfaces.
 
-- MCP server name: **`storm-re`** (12 tools), registered in `~/ghost-brain/mcp.json`
+- MCP server name: **`storm-re`** (15 tools), registered in `~/ghost-brain/mcp.json`
 - CLI: `~/storm-re/bin/storm-re` (same behavior as the MCP)
 - DB: `~/.local/share/storm-re/storm-re.db`
 - Repo/specs: `~/storm-re/` (`SPEC-phase0.md` … `SPEC-phase3*.md`)
@@ -32,6 +32,9 @@ resolve → show / symbolize → state_surface / write_sites → decomp → diff
 | Find the counterpart RVA | `storm_map` | `map` | local BSim edges |
 | Rollback field manifest | `storm_state_surface` | `state_surface` | N seeds, cache-first |
 | Who writes this field? | `storm_write_sites` | `write_sites` | N seeds or xrefs |
+| Input chain map | `storm_input_path` | `input_path` | 3+ decompiles |
+| Timer/frame scan | `storm_frame_tick` | `frame_tick` | N seeds, cache-first |
+| Steam/net surface | `storm_net_session` | `net_session` | N seeds + imports |
 | Symbol search | `storm_find` | `find` | local (symbol mode) |
 | Builds and shas | `storm_builds` | `builds` | local |
 | Cache/BSim/index stats | `storm_stat` | `stat` | local |
@@ -87,6 +90,26 @@ storm_write_sites 0x1416663c8 include_reads=true limit=50
 
 This calls Ghidra `list_xrefs`; a data address can have thousands of refs, so
 use `limit` and `include_reads` deliberately. Default is writes only.
+
+### Input, frame and net
+
+```text
+storm_input_path  build=s4
+storm_frame_tick  build=s4 limit=20
+storm_net_session build=s4 limit=20
+```
+
+`input_path` returns the three seeds, verified call edges, the two vfunc gates,
+button bits and the known chain. It reports **no direct path** when the hop is
+indirect; do not invent one.
+
+`frame_tick` flags the `-(3000/fps)` state-timer idiom, the `nuccSys+0x942`
+scaling byte, and per-frame `+=`/`*=` constants. All results are heuristic;
+confirm with a runtime frame trace.
+
+`net_session` classifies `ccNetFreeBattleSync` functions as send/recv/tick/init/
+buffer, lists the Steam imports, and separates game-sync from transport.
+Direction is name-inferred; confirm with a net trace.
 
 ### Story / UI work
 

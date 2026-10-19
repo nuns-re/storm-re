@@ -8,14 +8,17 @@ from storm_re import mcp_server
 
 
 class ToolSchemaTests(unittest.TestCase):
-    def test_twelve_tools(self):
+    def test_fifteen_tools(self):
         names = [t["name"] for t in mcp_server.TOOLS]
-        self.assertEqual(len(names), 12)
-        self.assertEqual(len(set(names)), 12)
+        self.assertEqual(len(names), 15)
+        self.assertEqual(len(set(names)), 15)
         self.assertIn("storm_show", names)
         self.assertIn("storm_symbolize", names)
         self.assertIn("storm_state_surface", names)
         self.assertIn("storm_write_sites", names)
+        self.assertIn("storm_input_path", names)
+        self.assertIn("storm_frame_tick", names)
+        self.assertIn("storm_net_session", names)
         for tool in mcp_server.TOOLS:
             self.assertTrue(tool["description"])
             self.assertEqual(tool["inputSchema"]["type"], "object")
@@ -27,7 +30,7 @@ class ToolSchemaTests(unittest.TestCase):
 
     def test_tools_list(self):
         resp = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 12)
+        self.assertEqual(len(resp["result"]["tools"]), 15)
 
     def test_unknown_tool(self):
         resp = mcp_server.handle_request(
@@ -73,6 +76,23 @@ class ArgvTests(unittest.TestCase):
             None, None,
         )
         self.assertIn("--map", argv)
+
+    def test_net_session(self):
+        argv = mcp_server.build_argv("storm_net_session", {"build": "s4", "limit": 5}, None, None)
+        self.assertEqual(argv[0], "net_session")
+        self.assertIn("--limit", argv)
+
+    def test_frame_tick(self):
+        argv = mcp_server.build_argv("storm_frame_tick", {"build": "s4", "limit": 5}, None, None)
+        self.assertEqual(argv[0], "frame_tick")
+        self.assertIn("--limit", argv)
+
+    def test_input_path(self):
+        argv = mcp_server.build_argv(
+            "storm_input_path", {"build": "s4", "depth": 2, "limit": 10}, None, None
+        )
+        self.assertEqual(argv[0], "input_path")
+        self.assertIn("--depth", argv)
 
     def test_write_sites(self):
         argv = mcp_server.build_argv(

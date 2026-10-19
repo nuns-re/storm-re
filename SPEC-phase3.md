@@ -30,9 +30,9 @@ small, tested increment: CLI command → index entry → MCP tool → docs.
 | P0 | `symbolize` (done) | replace `FUN_`/`DAT_` in decompiled code with nucc/manual names | every task, immediate token win |
 | P0 | `state_surface` (done) | what mutable state must a rollback snapshot capture? | rollback netcode |
 | P1 | `write_sites` (done) | who writes this offset/address, and when? | rollback, input, combat |
-| P1 | `input_path` | pad poll → `ccPlayerPad` → `ChangeAction`, with gates | rollback, input delay |
-| P1 | `frame_tick` | per-frame update entries and timer idioms | rollback determinism |
-| P1 | `net_session` | Steam matchmaking/networking vtable and call sites | rollback transport |
+| P1 | `input_path` (done) | pad poll → `ccPlayerPad` → `ChangeAction`, with gates | rollback, input delay |
+| P1 | `frame_tick` (done) | per-frame update entries and timer idioms | rollback determinism |
+| P1 | `net_session` (done) | Steam matchmaking/networking vtable and call sites | rollback transport |
 | P2 | `scene_dispatch` | story scene/boss root dispatch and transition points | story porting |
 | P2 | `patch_diff` | functions changed between a clean exe and a mod | story/mod verification |
 | P2 | `export` | compact markdown report for a topic | docs/research handoff |
@@ -199,5 +199,5 @@ analysis(topic, build_alias, rva, tool, payload, confidence, created_at,
 1. `symbolize` (done).
 2. `state_surface` for `ccPlayer` (done).
 3. `write_sites` for `+0xcc0`, `+0xc8c`, `+0x218` (done).
-4. `input_path` and `net_session`.
+4. `input_path`, `frame_tick` and `net_session` (done).
 5. `scene_dispatch` and `export` for story work.

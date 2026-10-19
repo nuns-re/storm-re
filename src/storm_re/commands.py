@@ -22,6 +22,9 @@ from .resolve import (
 from .summarize import summarize
 from .surface import analyze as analyze_surface
 from .writesites import write_sites as analyze_write_sites
+from .inputpath import analyze_input_path
+from .frametick import analyze_frame_tick
+from .netsession import analyze_net_session
 from .symbolize import symbolize_code
 from .text import fmt_addr, one_line, truncate
 from .decomp import load_decomp
@@ -781,6 +784,107 @@ def cmd_write_sites(args) -> int:
     ]
     if result["warnings"]:
         lines.append(f"warnings: {'; '.join(result['warnings'][:3])}")
+    emit(args, result, "\n".join(lines))
+    return 0
+
+
+def cmd_input_path(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_input_path(
+        db, client, args.build, depth=args.depth, limit=args.limit
+    )
+    stats = result["stats"]
+    lines = [
+        f"build    {result['build']}",
+        f"graph    {stats['seeds']} seeds, {stats['nodes']} nodes, "
+        f"{stats['edges']} edges ({stats['verified_edges']} verified), {stats['gates']} gates",
+        "",
+        "seeds:",
+    ]
+    for s in result["seeds"]:
+        lines.append(f"  {s['role']:<10} {s['rva']:<10} {s['name']}")
+    lines.append("gates:")
+    for g in result["gates"]:
+        loc = g["rva"] or "(not in this build)"
+        lines.append(f"  {loc:<10} {g['name'] or ''}  {g['note']}")
+    lines.append("button bits: " + ", ".join(f"{k}={v:#x}" for k, v in result["button_bits"].items()))
+    lines.append("known chain (RE-REFERENCE, inferred):")
+    for i, step in enumerate(result["known_chain"], 1):
+        lines.append(f"  {i}. {step}")
+    if result["paths"]:
+        lines.append("verified direct paths:")
+        for path in result["paths"]:
+            lines.append("  " + " -> ".join(path))
+    if result["warnings"]:
+        lines.append(f"warnings: {len(result['warnings'])} (see --json)")
+    emit(args, result, "\n".join(lines))
+    return 0
+
+
+def cmd_frame_tick(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_frame_tick(db, client, args.build, limit=args.limit, seeds=args.seeds)
+    stats = result["stats"]
+    rows = []
+    for f in result["functions"]:
+        sample = f["idioms"][0]["line"] if f["idioms"] else (f["fps_sources"][0] if f["fps_sources"] else "")
+        rows.append(
+            [
+                f["name"],
+                f["rva"],
+                len(f["idioms"]),
+                len(f["constants"]),
+                f["confidence"],
+                one_line(sample, 80),
+            ]
+        )
+    lines = [
+        f"build    {result['build']}",
+        f"scan     {stats['seeds_analyzed']} analyzed, {stats['seeds_failed']} failed; "
+        f"{stats['functions_with_idioms']} functions with idioms, {stats['idioms']} idioms, "
+        f"{stats['constants']} per-frame constants",
+        "",
+        _table(["function", "rva", "idioms", "consts", "conf", "sample"], rows)
+        if rows
+        else "no timer idioms found",
+    ]
+    for note in result["notes"]:
+        lines.append(f"note: {note}")
+    if result["warnings"]:
+        lines.append(f"warnings: {len(result['warnings'])} (see --json)")
+    emit(args, result, "\n".join(lines))
+    return 0
+
+
+def cmd_net_session(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_net_session(
+        db, client, args.build, limit=args.limit, seeds=args.seeds,
+        include_imports=not args.no_imports,
+    )
+    rows = [
+        [f["direction"], f["layer"], f["name"], f["rva"], f["callees"]]
+        for f in result["functions"]
+    ]
+    stats = result["stats"]
+    lines = [
+        f"build    {result['build']}",
+        f"scan     {stats['seeds_analyzed']} analyzed, {stats['seeds_failed']} failed; "
+        f"{stats['functions']} functions, {stats['edges']} edges, "
+        f"{stats['steam_interfaces']} Steam imports",
+        "by direction: " + ", ".join(f"{k}={v}" for k, v in sorted(stats["by_direction"].items())),
+        "",
+        _table(["dir", "layer", "function", "rva", "callees"], rows)
+        if rows
+        else "no ccNet functions found",
+    ]
+    if result["steam_interfaces"]:
+        lines.append("steam imports: " + ", ".join(result["steam_interfaces"][:20]))
+    for note in result["notes"]:
+        lines.append(f"note: {note}")
     emit(args, result, "\n".join(lines))
     return 0
 

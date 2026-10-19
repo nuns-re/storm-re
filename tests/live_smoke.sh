@@ -21,6 +21,12 @@ echo "== diff"
 $RUN diff ccPlayer::ChangeAction --from s4 --to s4-debug
 echo "== state surface"
 $RUN state_surface ccPlayer -b s4 --limit 10
+echo "== input path"
+$RUN input_path -b s4
+echo "== frame tick"
+$RUN frame_tick -b s4 --limit 10
+echo "== net session"
+$RUN net_session -b s4 --limit 10
 echo "== find"
 $RUN find ChangeAction -b s4 --limit 5
 echo "== stat"
