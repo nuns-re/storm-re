@@ -8,11 +8,12 @@ from storm_re import mcp_server
 
 
 class ToolSchemaTests(unittest.TestCase):
-    def test_nine_tools(self):
+    def test_ten_tools(self):
         names = [t["name"] for t in mcp_server.TOOLS]
-        self.assertEqual(len(names), 9)
-        self.assertEqual(len(set(names)), 9)
+        self.assertEqual(len(names), 10)
+        self.assertEqual(len(set(names)), 10)
         self.assertIn("storm_show", names)
+        self.assertIn("storm_symbolize", names)
         for tool in mcp_server.TOOLS:
             self.assertTrue(tool["description"])
             self.assertEqual(tool["inputSchema"]["type"], "object")
@@ -24,7 +25,7 @@ class ToolSchemaTests(unittest.TestCase):
 
     def test_tools_list(self):
         resp = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 9)
+        self.assertEqual(len(resp["result"]["tools"]), 10)
 
     def test_unknown_tool(self):
         resp = mcp_server.handle_request(
@@ -70,6 +71,13 @@ class ArgvTests(unittest.TestCase):
             None, None,
         )
         self.assertIn("--map", argv)
+
+    def test_symbolize(self):
+        argv = mcp_server.build_argv(
+            "storm_symbolize", {"target": "0x7ab468", "build": "s4", "max_bytes": 100}, None, None
+        )
+        self.assertEqual(argv[0], "symbolize")
+        self.assertIn("--max-bytes", argv)
 
     def test_show(self):
         argv = mcp_server.build_argv("storm_show", {"query": "input", "build": "s4", "limit": 5}, None, None)

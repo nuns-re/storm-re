@@ -110,7 +110,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("query", help="topic or name substring")
     sp.add_argument("--build")
     sp.add_argument("--limit", type=int, default=100)
+    sp.add_argument("--symbolized", action="store_true", help="show the symbolized code")
+    sp.add_argument("--max-bytes", type=int, default=12000)
     sp.set_defaults(func=commands.cmd_show)
+
+    sp = sub.add_parser("symbolize", parents=[common], help="rewrite FUN_/DAT_ names in decompiled code")
+    sp.add_argument("target")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--addr-kind", choices=["va", "rva"], default=None)
+    sp.add_argument("--max-bytes", type=int, default=16000)
+    sp.add_argument("--no-header", action="store_true")
+    sp.add_argument("--write", help="write the full symbolized code to this path")
+    sp.add_argument("--refresh", action="store_true", help="ignore the decompile cache")
+    sp.set_defaults(func=commands.cmd_symbolize)
 
     return p
 

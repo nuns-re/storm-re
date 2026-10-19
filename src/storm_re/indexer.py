@@ -12,6 +12,7 @@ from .mapper import map_name
 from .mcp import MCPClient, MCPError
 from .resolve import ResolveError, resolve
 from .summarize import summarize
+from .symbolize import symbolize_code
 from .text import fmt_addr, fun_addr, is_hex
 
 
@@ -47,6 +48,8 @@ def index_topic(
     for build in builds:
         build_alias = config.canonical_build(build)
         version = get_name_version(db, build_alias)
+        build_row = db.get_build(build_alias)
+        base = int(build_row["base"] or 0) if build_row else 0
         if refresh:
             db.index_clear(topic, build_alias)
         for target in targets:
@@ -135,6 +138,9 @@ def index_topic(
             try:
                 raw, _info = load_decomp(db, client, res)
                 summary = summarize(raw, "summary")
+                sym_code, _sym_map, _sym_unresolved = symbolize_code(
+                    db, build_alias, raw.get("code") or "", base=base
+                )
                 db.index_delete_target(topic, build_alias, target)
                 db.index_put(
                     topic=topic,
@@ -150,6 +156,7 @@ def index_topic(
                         separators=(",", ":"),
                     ),
                     text=summary["text"],
+                    symbolized=sym_code,
                     raw_chars=summary["raw_chars"],
                     summary_chars=summary["summary_chars"],
                     status="ok",

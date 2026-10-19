@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS index_entry (
     signature     TEXT,
     summary       TEXT,
     text          TEXT,
+    symbolized    TEXT,
     raw_chars     INTEGER,
     summary_chars INTEGER,
     status        TEXT,
@@ -136,6 +137,9 @@ class DB:
         cols = [r[1] for r in self.conn.execute("PRAGMA table_info(index_entry)")]
         if "target" not in cols:
             self.conn.execute("ALTER TABLE index_entry ADD COLUMN target TEXT")
+            cols.append("target")
+        if "symbolized" not in cols:
+            self.conn.execute("ALTER TABLE index_entry ADD COLUMN symbolized TEXT")
         self.conn.commit()
 
     def __enter__(self) -> "DB":
@@ -500,6 +504,7 @@ class DB:
         signature: str,
         summary: str,
         text: str,
+        symbolized: str = "",
         raw_chars: int,
         summary_chars: int,
         status: str,
@@ -507,8 +512,8 @@ class DB:
         self.conn.execute(
             """INSERT OR REPLACE INTO index_entry
                (topic, build_alias, rva, name, target, sha256, name_version, signature,
-                summary, text, raw_chars, summary_chars, status, created_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                summary, text, symbolized, raw_chars, summary_chars, status, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 topic,
                 build_alias,
@@ -520,6 +525,7 @@ class DB:
                 signature,
                 summary,
                 text,
+                symbolized,
                 raw_chars,
                 summary_chars,
                 status,

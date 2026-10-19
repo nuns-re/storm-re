@@ -137,11 +137,31 @@ TOOLS = [
         },
     },
     {
+        "name": "storm_symbolize",
+        "description": (
+            "Rewrite Ghidra FUN_/SUB_/DAT_ placeholders to nucc/manual names in "
+            "decompiled code. Cache-first; returns the code, a mapping with source "
+            "and confidence, and unresolved counts. Use this before reading a "
+            "function by hand."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target": {"type": "string"},
+                "build": {"type": "string", "description": "Default s4"},
+                "addr_kind": {"type": "string", "enum": ["va", "rva"]},
+                "max_bytes": {"type": "integer", "description": "Default 16000"},
+            },
+            "required": ["target"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "storm_show",
         "description": (
             "Read pre-decompiled hot-set entries from SQLite. No Ghidra call. "
             "Query is a topic (input, combat, net, story, frame, replay, render) or "
-            "a name substring."
+            "a name substring. Set symbolized=true for readable code."
         ),
         "inputSchema": {
             "type": "object",
@@ -149,6 +169,8 @@ TOOLS = [
                 "query": {"type": "string"},
                 "build": {"type": "string"},
                 "limit": {"type": "integer", "description": "Default 100"},
+                "symbolized": {"type": "boolean", "description": "Show symbolized code"},
+                "max_bytes": {"type": "integer", "description": "Default 12000"},
             },
             "required": ["query"],
             "additionalProperties": False,
@@ -226,10 +248,22 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
             "--mode", args.get("mode", "symbol"),
             "--limit", str(int(args.get("limit", 25))),
         ]
+    elif name == "storm_symbolize":
+        argv = [
+            "symbolize", _req(args, "target"),
+            "-b", args.get("build", "s4"),
+            "--max-bytes", str(int(args.get("max_bytes", 16000))),
+        ]
+        if args.get("addr_kind"):
+            argv += ["--addr-kind", str(args["addr_kind"])]
     elif name == "storm_show":
         argv = ["show", _req(args, "query"), "--limit", str(int(args.get("limit", 100)))]
         if args.get("build"):
             argv += ["--build", str(args["build"])]
+        if args.get("symbolized"):
+            argv.append("--symbolized")
+        if args.get("max_bytes") is not None:
+            argv += ["--max-bytes", str(int(args["max_bytes"]))]
     elif name == "storm_builds":
         argv = ["builds"]
     else:  # storm_stat

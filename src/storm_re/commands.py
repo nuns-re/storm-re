@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import json
+from pathlib import Path
 
 from . import config, registry
 from . import bsim as bsim_mod
@@ -19,7 +20,8 @@ from .resolve import (
     resolve_pair,
 )
 from .summarize import summarize
-from .text import fmt_addr, one_line
+from .symbolize import symbolize_code
+from .text import fmt_addr, one_line, truncate
 from .decomp import load_decomp
 
 
@@ -591,6 +593,9 @@ def cmd_show(args) -> int:
             if r["raw_chars"]
             else 0.0
         )
+        use_symbolized = bool(getattr(args, "symbolized", False) and r["symbolized"])
+        body = r["symbolized"] if use_symbolized else r["text"]
+        body, truncated = truncate(body, getattr(args, "max_bytes", 12000))
         entries.append(
             {
                 "topic": r["topic"],
@@ -600,17 +605,64 @@ def cmd_show(args) -> int:
                 "status": r["status"],
                 "signature": r["signature"],
                 "saved_pct": saved,
-                "text": r["text"],
+                "symbolized": use_symbolized,
+                "truncated": truncated,
+                "text": body,
             }
         )
         blocks.append(
             f"[{r['topic']}] {r['build_alias']} {fmt_addr(r['rva'])} "
             f"{r['name']}  ({r['status']}, saved {saved}%)"
+            + ("  [symbolized]" if use_symbolized else "")
         )
-        if r["text"]:
-            blocks.append(r["text"])
+        if body:
+            blocks.append(body)
         blocks.append("")
     emit(args, {"entries": entries}, "\n".join(blocks).rstrip())
+    return 0
+
+
+def cmd_symbolize(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    res = resolve(db, args.target, args.build, getattr(args, "addr_kind", None))
+    raw, info = load_decomp(
+        db,
+        client,
+        res,
+        refresh=getattr(args, "refresh", False),
+        no_cache=getattr(args, "no_cache", False),
+    )
+    code = raw.get("code") or ""
+    if not code.strip():
+        raise MCPError(f"no code for {args.target!r}")
+    symbolized, mapping, unresolved = symbolize_code(db, res.build, code, base=res.base)
+    shown, truncated = truncate(symbolized, args.max_bytes)
+    if args.write:
+        path = Path(args.write).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(symbolized)
+    header = "\n".join(
+        [
+            f"build    {res.build}  {res.program}",
+            f"rva      {fmt_addr(res.rva)}",
+            f"name     {res.name or '(no symbol)'}",
+            f"renamed  {len(mapping)}   unresolved {unresolved}"
+            + ("   (truncated)" if truncated else ""),
+        ]
+    )
+    text = shown if getattr(args, "no_header", False) else header + "\n\n" + shown
+    payload = {
+        **res.as_dict(),
+        "renamed": len(mapping),
+        "unresolved": unresolved,
+        "mapping": mapping,
+        "truncated": truncated,
+        "code": shown,
+        "write": args.write,
+        "cache": info,
+    }
+    emit(args, payload, text)
     return 0
 
 
