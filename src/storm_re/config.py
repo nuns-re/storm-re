@@ -94,6 +94,36 @@ MANUAL_SOURCES: list[tuple[str, str]] = [
 SOURCE_RANK = {"manual": 3, "nucc": 2, "trilogy": 2, "ghidra": 1}
 CONF_RANK = {"high": 3, "medium": 2, "low": 1, "": 0}
 
+# BSim TSV target executable -> build alias. Order matters (debug before plain).
+TARGET_EXE_PATTERNS: list[tuple[str, str]] = [
+    ("NSUNS4_debug_1.06", "s4-debug"),
+    ("NSUNS4_release", "s4"),
+    ("NSUNS4_1.07", "s4-107"),
+    ("NSUNS1_debug", "s1-debug"),
+    ("NSUNS1.exe", "s1"),
+    ("NSUNS2.exe", "s2"),
+    ("NSUNS3.exe", "s3"),
+    ("NS3FB", "s3fb"),
+    ("NSUNSC", "connections"),
+    ("NSUNSR", "revolution"),
+    ("main-69612a", "trilogy"),
+]
+
+# Fallback image bases if the DB row is missing.
+BUILD_BASES: dict[str, int] = {
+    "s4": 0x140000000,
+    "s4-debug": 0x140000000,
+    "s4-107": 0x140000000,
+    "s3": 0x140000000,
+    "s2": 0x140000000,
+    "s1": 0x140000000,
+    "s1-debug": 0x140000000,
+    "connections": 0x140000000,
+    "s3fb": 0x400000,
+    "revolution": 0x400000,
+    "trilogy": 0x7100000000,
+}
+
 ALIASES: dict[str, str] = {}
 for _canon, _meta in BUILDS.items():
     ALIASES[_canon] = _canon
@@ -135,3 +165,14 @@ def manual_root() -> Path:
 
 def trilogy_tsv() -> Path:
     return Path(os.environ.get("STORM_RE_TRILOGY_TSV", "~/ghidra/trilogy-dynsym.tsv")).expanduser()
+
+
+def bsim_root() -> Path:
+    return Path(os.environ.get("STORM_RE_BSIM", "~/ghidra/match/out")).expanduser()
+
+
+def hot_json() -> Path:
+    env = os.environ.get("STORM_RE_HOT")
+    if env:
+        return Path(env).expanduser()
+    return Path(__file__).resolve().parents[2] / "hot.json"

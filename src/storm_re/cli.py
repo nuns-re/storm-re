@@ -70,6 +70,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("target")
     sp.add_argument("--from", dest="from_build", required=True)
     sp.add_argument("--to", dest="to_build", required=True)
+    sp.add_argument("--map", dest="use_map", action="store_true",
+                    help="pick the counterpart RVA from build_map")
     sp.set_defaults(func=commands.cmd_diff)
 
     sp = sub.add_parser("find", parents=[common], help="search symbols, strings or code")
@@ -82,6 +84,33 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
+
+    sp = sub.add_parser("bsim", parents=[common], help="ingest or inspect BSim TSVs")
+    sp.add_argument("action", choices=["ingest", "stat"])
+    sp.add_argument("--root", help="directory with *.bsim.tsv (default ~/ghidra/match/out)")
+    sp.add_argument("--top", type=int, default=3, help="keep top K targets per function")
+    sp.add_argument("--min-sim", type=float, default=0.5)
+    sp.set_defaults(func=commands.cmd_bsim)
+
+    sp = sub.add_parser("map", parents=[common], help="map a symbol across builds")
+    sp.add_argument("name")
+    sp.add_argument("--from", dest="from_build", default="s4")
+    sp.add_argument("--to", help="comma-separated target builds (default: all)")
+    sp.add_argument("--refresh", action="store_true")
+    sp.set_defaults(func=commands.cmd_map)
+
+    sp = sub.add_parser("index", parents=[common], help="pre-decompile the hot set")
+    sp.add_argument("--topic", help="one topic from hot.json (default: all)")
+    sp.add_argument("--build", action="append", help="build alias (repeatable)")
+    sp.add_argument("--limit", type=int, help="max targets per topic")
+    sp.add_argument("--refresh", action="store_true")
+    sp.set_defaults(func=commands.cmd_index)
+
+    sp = sub.add_parser("show", parents=[common], help="read indexed entries (no backend)")
+    sp.add_argument("query", help="topic or name substring")
+    sp.add_argument("--build")
+    sp.add_argument("--limit", type=int, default=100)
+    sp.set_defaults(func=commands.cmd_show)
 
     return p
 

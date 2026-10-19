@@ -15,12 +15,16 @@ bounded summary instead of a raw xref/callee dump.
 rsync -a ~/storm-re-from-mac/ ~/storm-re/
 cd ~/storm-re
 PYTHONPATH=src python3 -m storm_re init --mcp http://127.0.0.1:8771/mcp
+PYTHONPATH=src python3 -m storm_re bsim ingest
+PYTHONPATH=src python3 -m storm_re index
 
 # every day
 bin/storm-re resolve ccPlayer::ChangeAction -b s4
 bin/storm-re decomp ccPlayer::ChangeAction -b s4
 bin/storm-re xrefs ccPlayer::ChangeAction -b s4 --limit 20
-bin/storm-re diff ccPlayer::ChangeAction --from s4 --to s4-debug
+bin/storm-re diff ccPlayer::ChangeAction --from s4 --to s4-debug --map
+bin/storm-re map ccPlayer::ChangeAction --from s4
+bin/storm-re show input
 bin/storm-re find ChangeAction
 ```
 
@@ -37,7 +41,11 @@ tailnet MCP.
 | `resolve <va\|rva\|name>` | one build-verified symbol |
 | `decomp <target>` | bounded decompile summary; cached |
 | `xrefs <target>` | callers, callees, data refs; deduplicated |
-| `diff <target> --from A --to B` | signature, similarity, symbolic callee delta |
+| `diff <target> --from A --to B [--map]` | signature, similarity, symbolic callee delta |
+| `bsim ingest` | load precomputed BSim TSVs (no Ghidra) |
+| `map <name> [--from A] [--to B]` | cross-build RVA with method/score/confidence |
+| `index [--topic T]` | pre-decompile the hot set into SQLite |
+| `show <topic\|name>` | read indexed entries with no backend call |
 | `find <query>` | symbol index, strings, or code search |
 | `stat` | cache hit/size/savings |
 
@@ -62,6 +70,11 @@ Key: `(sha256, rva, kind, params, name_version)`. `name_version` is a hash of th
 build's `rva:name` table, so ingesting names invalidates only the affected
 entries. Raw JSON is zlib-compressed; `stat` reports raw vs summary chars.
 
+Phase 1 adds `bsim_edge` (674k precomputed edges), `build_map`, and
+`index_entry`. `map` prefers a same-name symbol, then a direct BSim edge, then a
+Trilogy-mediated edge, then an equal RVA. `index` stores the bounded summary, so
+`show` is a local SELECT.
+
 ## Tests
 
 ```sh
@@ -69,7 +82,7 @@ entries. Raw JSON is zlib-compressed; `stat` reports raw vs summary chars.
 PYTHONPATH=src:tests python3 -m unittest discover -s tests -p 'test_*.py'
 
 # live (needs DB + MCP)
-STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live -v
+STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 -v
 
 # live, human-readable
 tests/live_smoke.sh

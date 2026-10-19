@@ -6,8 +6,11 @@ import difflib
 import json
 
 from . import config, registry
+from . import bsim as bsim_mod
+from . import indexer
 from .db import DB
 from .mcp import MCPClient, MCPError
+from .mapper import map_all, map_name
 from .resolve import (
     NotFound,
     Resolution,
@@ -16,10 +19,8 @@ from .resolve import (
     resolve_pair,
 )
 from .summarize import summarize
-from .text import fmt_addr
-
-CACHE_KIND = "decompile"
-CACHE_PARAMS = "v1:xrefs=1,callees=1,strings=1"
+from .text import fmt_addr, one_line
+from .decomp import load_decomp
 
 
 class DiffMissing(RuntimeError):
@@ -38,7 +39,9 @@ def emit(args, payload: dict, text: str) -> None:
 
 def open_db(args, create: bool = False) -> DB:
     path = config.db_path(getattr(args, "db", None))
-    return DB(path, create=create)
+    db = DB(path, create=create)
+    db.init_schema()
+    return db
 
 
 def make_client(args) -> MCPClient:
@@ -77,90 +80,6 @@ def _resolution_text(res: Resolution) -> str:
     for note in res.notes:
         lines.append(f"note     {note}")
     return "\n".join(lines)
-
-
-def get_name_version(db: DB, build: str) -> str:
-    version = db.name_version(build)
-    if not version or version == "0":
-        version = db.set_symbol_version(build)
-    return version
-
-
-def _has_code(raw: dict) -> bool:
-    return bool((raw.get("code") or "").strip() or (raw.get("signature") or "").strip())
-
-
-def load_decomp(
-    db: DB,
-    client: MCPClient | None,
-    res: Resolution,
-    *,
-    refresh: bool = False,
-    no_cache: bool = False,
-) -> tuple[dict, dict]:
-    """Return (raw, cache_info). Cache is keyed by sha+rva+name_version."""
-    version = get_name_version(db, res.build)
-    if not no_cache and not refresh:
-        hit = db.cache_get(res.sha256, res.rva, CACHE_KIND, CACHE_PARAMS, version)
-        if hit:
-            if _has_code(hit["raw"]):
-                return hit["raw"], {
-                    "hit": True,
-                    "created_at": hit["created_at"],
-                    "hit_count": hit["hit_count"],
-                    "name_version": version,
-                }
-            # Poisoned entry from an older version or a bad address: drop it.
-            db.cache_delete(res.sha256, res.rva, CACHE_KIND, CACHE_PARAMS, version)
-
-    if client is None:
-        raise MCPError("no backend client (use --refresh/--no-cache only with MCP access)")
-    raw = client.call_tool(
-        "decompile_function",
-        {
-            "binary_name": res.program,
-            "name_or_address": fmt_addr(res.va),
-            "include_xrefs": True,
-            "include_callees": True,
-            "include_strings": True,
-            "timeout_sec": 300,
-        },
-        timeout=max(float(getattr(client, "timeout", 180)), 300),
-    )
-    if not isinstance(raw, dict):
-        raise MCPError(f"unexpected decompile payload: {type(raw).__name__}")
-    if raw.get("error"):
-        raise MCPError(f"decompile failed: {raw['error']}")
-    # A wrong address can come back as a "successful" empty result. Never cache
-    # that: it poisons every later read for the same sha/rva/name_version.
-    if not (raw.get("code") or "").strip() and not (raw.get("signature") or "").strip():
-        raise MCPError(
-            f"decompile returned no code for {fmt_addr(res.va)} "
-            f"({res.program}, rva {fmt_addr(res.rva)})"
-        )
-
-    default_summary = summarize(raw, "summary")
-    if not no_cache:
-        db.cache_put(
-            res.sha256,
-            res.rva,
-            CACHE_KIND,
-            CACHE_PARAMS,
-            version,
-            raw,
-            default_summary,
-            default_summary["raw_chars"],
-            default_summary["summary_chars"],
-        )
-    return raw, {
-        "hit": False,
-        "created_at": None,
-        "hit_count": 0,
-        "name_version": version,
-    }
-
-
-# -- commands --------------------------------------------------------------
 
 
 def cmd_init(args) -> int:
@@ -324,8 +243,21 @@ def _lines(code: str, cap: int = 2000) -> list[str]:
 def cmd_diff(args) -> int:
     db = open_db(args)
     client = make_client(args)
+    mapping = None
     try:
-        a, b, by_addr = resolve_pair(db, args.target, args.from_build, args.to_build)
+        if getattr(args, "use_map", False):
+            a = resolve(db, args.target, args.from_build)
+            mapping = map_name(db, a.name or args.target, args.from_build, args.to_build)
+            if not mapping:
+                raise DiffMissing(
+                    f"no map for {args.target!r} from {args.from_build} to {args.to_build}"
+                )
+            b = resolve(
+                db, fmt_addr(mapping.to_rva), args.to_build, addr_kind="rva"
+            )
+            by_addr = False
+        else:
+            a, b, by_addr = resolve_pair(db, args.target, args.from_build, args.to_build)
     except NotFound as exc:
         raise DiffMissing(str(exc)) from exc
     try:
@@ -377,6 +309,7 @@ def cmd_diff(args) -> int:
     payload = {
         "target": args.target,
         "by_address": by_addr,
+        "map": mapping.as_dict() if mapping else None,
         "from": a.as_dict(),
         "to": b.as_dict(),
         "signature_equal": sig_a == sig_b,
@@ -393,6 +326,11 @@ def cmd_diff(args) -> int:
         f"target   {args.target}" + ("  (same RVA in both builds)" if by_addr else "  (resolved by name in each build)"),
         f"from     {a.build}  {fmt_addr(a.rva)}  {a.name or '(no symbol)'}  sha {a.sha256[:12]}",
         f"to       {b.build}  {fmt_addr(b.rva)}  {b.name or '(no symbol)'}  sha {b.sha256[:12]}",
+        *(
+            [f"map      {mapping.method} score {mapping.score:.3f} ({mapping.confidence})"]
+            if mapping
+            else []
+        ),
         f"signature {'same' if sig_a == sig_b else 'DIFFERENT'}",
         f"similarity {similarity:.3f}  lines {len(lines_a)} -> {len(lines_b)}",
     ]
@@ -502,6 +440,180 @@ def _program(db: DB, build: str) -> str:
     return row["program"]
 
 
+def cmd_bsim(args) -> int:
+    db = open_db(args)
+    if args.action == "ingest":
+        result = bsim_mod.ingest(
+            db,
+            args.root,
+            top_k=args.top,
+            min_sim=args.min_sim,
+            quiet=getattr(args, "quiet", False),
+        )
+        rows = [
+            [b, n]
+            for b, n in sorted(result.get("per_build", {}).items())
+        ]
+        text = _table(["build", "bsim edges"], rows) if rows else "no BSim TSVs found"
+        emit(args, result, text)
+        return 0
+
+    rows = db.conn.execute(
+        """SELECT build_alias, COUNT(*) AS n, AVG(similarity) AS avg_sim
+           FROM bsim_edge GROUP BY build_alias ORDER BY build_alias"""
+    ).fetchall()
+    table_rows = [
+        [r["build_alias"], r["n"], f"{r['avg_sim']:.3f}" if r["avg_sim"] else ""]
+        for r in rows
+    ]
+    text = _table(["build", "edges", "avg similarity"], table_rows)
+    emit(
+        args,
+        {
+            "action": "stat",
+            "edges": db.bsim_count(),
+            "builds": [dict(r) for r in rows],
+        },
+        text,
+    )
+    return 0
+
+
+def cmd_map(args) -> int:
+    db = open_db(args)
+    if args.to:
+        targets = [x.strip() for x in args.to.split(",") if x.strip()]
+        results, missing = [], []
+        for target in targets:
+            mapped = map_name(
+                db, args.name, args.from_build, target, refresh=getattr(args, "refresh", False)
+            )
+            if mapped:
+                results.append(mapped)
+            else:
+                missing.append(target)
+        results.sort(key=lambda r: -r.score)
+    else:
+        results, missing = map_all(
+            db, args.name, args.from_build, refresh=getattr(args, "refresh", False)
+        )
+
+    rows = [
+        [
+            r.to_build,
+            fmt_addr(r.to_rva),
+            r.to_name or "",
+            r.method,
+            f"{r.score:.3f}",
+            r.confidence,
+        ]
+        for r in results
+    ]
+    lines = [
+        f"name     {args.name}",
+        f"from     {config.canonical_build(args.from_build)}  {fmt_addr(results[0].from_rva) if results else '?'}",
+        "",
+        _table(["to", "rva", "name", "method", "score", "conf"], rows)
+        if rows
+        else "no map candidates",
+    ]
+    if missing:
+        lines.append(f"unmapped: {', '.join(missing)}")
+    emit(
+        args,
+        {
+            "name": args.name,
+            "from_build": config.canonical_build(args.from_build),
+            "maps": [r.as_dict() for r in results],
+            "unmapped": missing,
+        },
+        "\n".join(lines),
+    )
+    return 0
+
+
+def cmd_index(args) -> int:
+    db = open_db(args)
+    hot = indexer.load_hot()
+    topic_names = [args.topic] if args.topic else list(hot["topics"])
+    if args.topic and args.topic not in hot["topics"]:
+        raise ValueError(
+            f"unknown topic {args.topic!r}; known: {', '.join(hot['topics'])}"
+        )
+    client = make_client(args)
+    results: list[dict] = []
+    for topic in topic_names:
+        spec = hot["topics"][topic]
+        builds = args.build or spec.get("builds") or hot["default_builds"]
+        results.extend(
+            indexer.index_topic(
+                db,
+                client,
+                topic,
+                spec["targets"],
+                builds,
+                default_build=hot["default_builds"][0],
+                limit=args.limit,
+                refresh=getattr(args, "refresh", False),
+            )
+        )
+
+    rows = [
+        [
+            r["topic"],
+            r["build"],
+            r.get("name", ""),
+            r.get("rva", ""),
+            r["status"],
+            one_line(r.get("detail", ""), 80),
+        ]
+        for r in results
+    ]
+    counts = {}
+    for r in results:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    text = _table(["topic", "build", "name", "rva", "status", "detail"], rows)
+    text += "\n" + "  ".join(f"{k}={v}" for k, v in sorted(counts.items()))
+    emit(args, {"results": results, "counts": counts}, text)
+    return 0
+
+
+def cmd_show(args) -> int:
+    db = open_db(args)
+    rows = indexer.show_entries(db, args.query, args.build, args.limit)
+    if not rows:
+        raise NotFound(f"no indexed entries for {args.query!r} (run `storm-re index`)")
+    entries = []
+    blocks = []
+    for r in rows:
+        saved = (
+            round(100.0 * (1 - r["summary_chars"] / r["raw_chars"]), 1)
+            if r["raw_chars"]
+            else 0.0
+        )
+        entries.append(
+            {
+                "topic": r["topic"],
+                "build": r["build_alias"],
+                "rva": fmt_addr(r["rva"]),
+                "name": r["name"],
+                "status": r["status"],
+                "signature": r["signature"],
+                "saved_pct": saved,
+                "text": r["text"],
+            }
+        )
+        blocks.append(
+            f"[{r['topic']}] {r['build_alias']} {fmt_addr(r['rva'])} "
+            f"{r['name']}  ({r['status']}, saved {saved}%)"
+        )
+        if r["text"]:
+            blocks.append(r["text"])
+        blocks.append("")
+    emit(args, {"entries": entries}, "\n".join(blocks).rstrip())
+    return 0
+
+
 def cmd_stat(args) -> int:
     db = open_db(args)
     stats = db.stats()
@@ -517,6 +629,9 @@ def cmd_stat(args) -> int:
             f"raw chars      {stats['raw_chars']}",
             f"summary chars  {stats['summary_chars']}",
             f"saved          {stats['saved_pct']}%",
+            f"bsim edges     {stats['bsim_edges']}",
+            f"build maps     {stats['build_maps']}",
+            f"index entries  {stats['index_entries']}",
         ]
     )
     emit(args, stats, text)
