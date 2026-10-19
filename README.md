@@ -123,4 +123,7 @@ tests/live_smoke.sh
   RVA.
 - stdlib only (Python 3.10+).
 
-See `SPEC-phase0.md` for the full contract.
+See `SPEC-phase0.md`, `SPEC-phase1.md` and `SPEC-phase2.md` for the contracts.
+`SPEC-phase3.md` is the living roadmap for the Storm-specific tools
+(`symbolize`, `state_surface`, `write_sites`, `input_path`, `net_session`,
+`scene_dispatch`, `patch_diff`, `export`).
