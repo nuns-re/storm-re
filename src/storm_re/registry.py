@@ -264,6 +264,16 @@ def ingest_symbols(db, quiet: bool = False) -> dict:
     manual = ingest_manual(db, config.manual_root(), quiet=quiet)
     trilogy = ingest_trilogy(db, config.trilogy_tsv(), quiet=quiet)
 
+    inherited = {}
+    for alias, meta in config.BUILDS.items():
+        fallback = meta.get("symbol_fallback")
+        if not fallback:
+            continue
+        n = db.copy_symbols(fallback, alias, source=f"inherited:{fallback}")
+        inherited[alias] = n
+        if not quiet:
+            print(f"  {alias:<12} {n:>6} inherited symbols ({fallback})")
+
     versions = {}
     for alias in config.BUILDS:
         versions[alias] = db.set_symbol_version(alias)
@@ -272,7 +282,13 @@ def ingest_symbols(db, quiet: bool = False) -> dict:
     if not quiet:
         total = db.conn.execute("SELECT COUNT(*) AS n FROM symbol").fetchone()["n"]
         print(f"symbols total: {total}")
-    return {"nucc": nucc, "manual": manual, "trilogy": trilogy, "versions": versions}
+    return {
+        "nucc": nucc,
+        "manual": manual,
+        "trilogy": trilogy,
+        "inherited": inherited,
+        "versions": versions,
+    }
 
 
 def init_registry(db, client, quiet: bool = False) -> dict:

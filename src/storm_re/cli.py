@@ -136,6 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--limit", type=int, default=20)
     sp.add_argument("--seeds", help="comma-separated explicit functions")
     sp.add_argument("--include-same", action="store_true")
+    sp.add_argument("--no-byte-diff", action="store_true", help="use decompiled text instead of PE bytes")
     sp.set_defaults(func=commands.cmd_patch_diff)
 
     sp = sub.add_parser("export", parents=[common], help="write a markdown report from indexed facts")

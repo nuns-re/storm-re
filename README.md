@@ -33,6 +33,7 @@ bin/storm-re frame_tick -b s4 --limit 20
 bin/storm-re net_session -b s4 --limit 20
 bin/storm-re scene_dispatch -b s4 --limit 15
 bin/storm-re patch_diff --from s4 --to s4-debug --limit 5
+bin/storm-re patch_diff --from s1-clean --to s1 --limit 10
 bin/storm-re export input --out docs/research/input.md
 bin/storm-re find ChangeAction
 ```
@@ -107,8 +108,9 @@ worker `CLAUDE.md`.
 
 ## Builds
 
-`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`,
-`s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64).
+`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`
+(modded import), `s1-clean` (clean Steam exe, names inherited by RVA), `s1-debug`,
+`connections`, `revolution`, `trilogy` (Switch arm64).
 
 ## Symbol precedence
 

@@ -301,6 +301,39 @@ class DB:
             )
         )
 
+    def copy_symbols(
+        self, from_build: str, to_build: str, source: str, confidence: str = "medium"
+    ) -> int:
+        cur = self.conn.execute(
+            """INSERT OR IGNORE INTO symbol
+               (build_alias, rva, name, short_name, namespace, confidence,
+                conf_rank, source, source_rank, size, evidence)
+               SELECT ?, rva, name, short_name, namespace, ?, 2, ?, 2, size, evidence
+               FROM symbol WHERE build_alias=?""",
+            (to_build, confidence, source, from_build),
+        )
+        self.conn.commit()
+        return cur.rowcount
+
+    def common_symbol_rows(self, from_build: str, to_build: str, limit: int = 200000):
+        return list(
+            self.conn.execute(
+                """SELECT a.name AS name,
+                          MIN(a.rva) AS a_rva, MAX(a.size) AS a_size,
+                          MIN(b.rva) AS b_rva, MAX(b.size) AS b_size
+                   FROM symbol a JOIN symbol b ON a.name = b.name
+                   WHERE a.build_alias=? AND b.build_alias=?
+                     AND a.name NOT LIKE 'FUN_%'
+                     AND a.name NOT LIKE '%catch%'
+                     AND (a.name LIKE 'cc%' OR a.name LIKE 'Nucc%'
+                          OR a.name LIKE 'ns%' OR a.name LIKE 'mm%')
+                   GROUP BY a.name
+                   ORDER BY COALESCE(MAX(a.size),0) DESC, a.name
+                   LIMIT ?""",
+                (from_build, to_build, limit),
+            )
+        )
+
     def symbols_at(self, build_alias: str, rva: int) -> list[sqlite3.Row]:
         return list(
             self.conn.execute(

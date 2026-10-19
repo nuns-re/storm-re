@@ -126,9 +126,21 @@ storm_export input --out /tmp/input.md
 `Movie::Invoke` and stage-name lookups. Boss ids 0x5300/0x5301 are runtime ids,
 not exe addresses.
 
-`patch_diff` compares common game symbols across two builds (signature, line
-similarity, callee delta). Clean-vs-modded exe needs the clean exe imported and
-registered as a build; the current registry has the modded NSUNS1 import only.
+`patch_diff` compares common game symbols across two builds. When both program
+files exist it defaults to **byte mode**: function bytes at each RVA are compared,
+so call-site patches are found even when decompiled text is similar. Then it
+decompiles the changed functions for signature/similarity/callee detail.
+`--no-byte-diff` forces text mode.
+
+Clean vs modded NSUNS1:
+
+```text
+storm_patch_diff --from s1-clean --to s1 --limit 20
+```
+
+`s1-clean` is the clean Steam exe (`a68ea53d…`); its names are inherited from
+the modded `s1` import by RVA (medium confidence). Byte mode found 37 changed
+functions, including `ccPlayerRpg::CtrlAct_RPG_DASH` call redirects.
 
 `export` writes a markdown report from indexed facts and cached maps. It never
 invents prose; missing/error entries are counted as skipped.
@@ -146,7 +158,8 @@ before reading a decompile, and `symbolize` before quoting code.
 
 ## Build aliases
 
-`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`,
+`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`
+(modded), `s1-clean` (clean Steam exe, names inherited from `s1` by RVA),
 `s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64).
 
 Limits: `s4-107` has only the manual names and no BSim export; the 1.06 BSim

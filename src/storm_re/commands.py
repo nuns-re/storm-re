@@ -927,6 +927,7 @@ def cmd_patch_diff(args) -> int:
     result = analyze_patch_diff(
         db, client, args.from_build, args.to_build,
         limit=args.limit, seeds=args.seeds, include_same=args.include_same,
+        no_byte_diff=args.no_byte_diff,
     )
     rows = [
         [
@@ -943,6 +944,7 @@ def cmd_patch_diff(args) -> int:
     lines = [
         f"from     {result['from_build']}",
         f"to       {result['to_build']}",
+        f"mode     {stats['mode']}  (byte compared {stats['byte_compared']})",
         f"compared {stats['compared']}  changed {stats['changed']}  same {stats['same']}  failed {stats['failed']}",
         "",
         _table(["function", "from", "to", "sim", "sig", "state"], rows)

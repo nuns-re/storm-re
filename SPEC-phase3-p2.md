@@ -30,9 +30,17 @@ Batch function diff between two builds:
 Live (`s4` → `s4-debug`, 5): 5 compared, 5 changed, 0 failed. Example:
 `ccUiOption::SetHelpKey`, `ccPlayer::ChangeAnm`, `ccUiAdvMiniMap::CalcMapScale`.
 
-Clean-vs-modded exe is supported once the clean exe is imported and added as a
-build alias. The current project has the modded `NSUNS1` import but not the clean
-Steam exe, so `patch_diff` compares registered builds only.
+Clean-vs-modded NSUNS1 (`s1-clean` → `s1`): 8,708 common game symbols, 8,701
+byte-compared, 37 changed, 8,664 same, 7 byte-read failures. Examples:
+`ccPlayerRpg::CtrlAct_RPG_DASH`, `ccPlayerRpg::CtrlAct_RPG_JUMP`,
+`ccAreaManager::CreateEffect`. `diff` shows the actual patch: calls redirected
+from `FUN_14032...` to `FUN_141012590`/`FUN_141012670` in the mod's extra
+sections.
+
+The clean exe is the Windows install file
+`E:\SteamLibrary\steamapps\common\QWANT\NSUNS1.exe` (SHA-256 `a68ea53d…`),
+imported as `/NSUNS1_steam_a68ea53d.exe-92b38e`. Its symbols are inherited from
+the modded `s1` import by RVA (medium confidence).
 
 ## `export`
 

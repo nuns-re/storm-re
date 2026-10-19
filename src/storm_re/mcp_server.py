@@ -314,6 +314,7 @@ TOOLS = [
                 "limit": {"type": "integer", "description": "Max functions, default 20"},
                 "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
                 "include_same": {"type": "boolean"},
+                "no_byte_diff": {"type": "boolean", "description": "Use decompiled text instead of PE bytes"},
             },
             "required": ["from_build", "to_build"],
             "additionalProperties": False,
@@ -485,6 +486,8 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
             argv += ["--seeds", str(args["seeds"])]
         if args.get("include_same"):
             argv.append("--include-same")
+        if args.get("no_byte_diff"):
+            argv.append("--no-byte-diff")
     elif name == "storm_export":
         argv = ["export", _req(args, "topic"), "--limit", str(int(args.get("limit", 50)))]
         if args.get("build"):
