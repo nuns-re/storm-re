@@ -1,0 +1,89 @@
+# storm-re
+
+Storm-aware resolver and decompile cache in front of `pyghidra-mcp`.
+
+Ghidra knows how to decompile. It does not know that `/NSUNS4_release.exe-75912b`
+is Storm 4 1.09, that image base is `0x140000000`, that `0x7AB468` is
+`ccPlayer::ChangeAction`, or that the same function lives at a different RVA in
+1.06. `storm-re` supplies that layer, caches the expensive output, and returns a
+bounded summary instead of a raw xref/callee dump.
+
+## Quick start
+
+```sh
+# on fedora (symbols + MCP are local)
+rsync -a ~/storm-re-from-mac/ ~/storm-re/
+cd ~/storm-re
+PYTHONPATH=src python3 -m storm_re init --mcp http://127.0.0.1:8771/mcp
+
+# every day
+bin/storm-re resolve ccPlayer::ChangeAction -b s4
+bin/storm-re decomp ccPlayer::ChangeAction -b s4
+bin/storm-re xrefs ccPlayer::ChangeAction -b s4 --limit 20
+bin/storm-re diff ccPlayer::ChangeAction --from s4 --to s4-debug
+bin/storm-re find ChangeAction
+```
+
+On the Mac, copy the DB once (`scp fedora:~/.local/share/storm-re/storm-re.db ...`)
+so `resolve`, `find` and `stat` work offline; `decomp`/`xrefs` still use the
+tailnet MCP.
+
+## Commands
+
+| command | purpose |
+|---|---|
+| `init` | discover programs, SHA-256 and image base; ingest nucc/manual/trilogy symbols |
+| `builds` | alias → program, sha, base, symbol/cache counts |
+| `resolve <va\|rva\|name>` | one build-verified symbol |
+| `decomp <target>` | bounded decompile summary; cached |
+| `xrefs <target>` | callers, callees, data refs; deduplicated |
+| `diff <target> --from A --to B` | signature, similarity, symbolic callee delta |
+| `find <query>` | symbol index, strings, or code search |
+| `stat` | cache hit/size/savings |
+
+Global: `--db`, `--mcp`, `--json`, `--quiet`, `--timeout`, `--no-cache`.
+Exit codes: `0` ok, `1` usage, `2` not found/ambiguous, `3` backend, `4` diff
+target missing, `5` database.
+
+## Builds
+
+`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`,
+`s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64).
+
+## Symbol precedence
+
+`manual` (rank 3) > `nucc` (rank 2) > `trilogy` (rank 2) > Ghidra (rank 1).
+Manual CSVs are build-attributed explicitly in `config.py`. `NSUNS4.manual.csv`
+is mapped to `s4-107`, not `s4`, because it disagrees with 1.09 at `0x82320`.
+
+## Cache
+
+Key: `(sha256, rva, kind, params, name_version)`. `name_version` is a hash of the
+build's `rva:name` table, so ingesting names invalidates only the affected
+entries. Raw JSON is zlib-compressed; `stat` reports raw vs summary chars.
+
+## Tests
+
+```sh
+# unit, no network
+PYTHONPATH=src:tests python3 -m unittest discover -s tests -p 'test_*.py'
+
+# live (needs DB + MCP)
+STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live -v
+
+# live, human-readable
+tests/live_smoke.sh
+```
+
+## Design notes
+
+- Read-only. No renames, retypes, comments or saves in the shared Ghidra project.
+- Every answer carries `build`, `program`, `sha256`, `rva`, `va`, `confidence`,
+  `source`. A wrong-build answer is visible, never silent.
+- Address input tries VA and RVA and picks the interpretation that resolves to a
+  symbol; `--addr-kind va|rva` forces one.
+- `diff` resolves names independently in each build and raw addresses by the same
+  RVA.
+- stdlib only (Python 3.10+).
+
+See `SPEC-phase0.md` for the full contract.

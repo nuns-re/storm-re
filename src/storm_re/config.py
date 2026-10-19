@@ -1,0 +1,137 @@
+"""Static configuration: builds, aliases, symbol sources.
+
+Everything here is data. Change a row, re-run `storm-re init`, done.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+DEFAULT_MCP = "https://fedora.tail6a0a5c.ts.net:8770/mcp"
+DEFAULT_BUILD = "s4"
+
+# canonical alias -> Ghidra project program name
+BUILDS: dict[str, dict] = {
+    "s4": {
+        "program": "/NSUNS4_release.exe-75912b",
+        "aliases": ["s4-109", "s4-release", "storm4"],
+        "game": "storm4",
+        "desc": "Storm 4 1.09 Steam release",
+    },
+    "s4-debug": {
+        "program": "/NSUNS4_debug_1.06.exe-bc53b3",
+        "aliases": ["s4-106", "storm4-debug"],
+        "game": "storm4",
+        "desc": "Storm 4 debug 1.06",
+    },
+    "s4-107": {
+        "program": "/NSUNS4_1.07.exe-da7563",
+        "aliases": ["storm4-107"],
+        "game": "storm4",
+        "desc": "Storm 4 1.07 (Road to Boruto)",
+    },
+    "s3": {
+        "program": "/NSUNS3.exe-a7124b",
+        "aliases": ["s3hd", "storm3"],
+        "game": "storm3",
+        "desc": "Storm 3 Full Burst HD 64-bit",
+    },
+    "s3fb": {
+        "program": "/NS3FB.exe-62ad97",
+        "aliases": ["storm3fb"],
+        "game": "storm3fb",
+        "desc": "Storm 3 Full Burst 2014 32-bit",
+    },
+    "s2": {
+        "program": "/NSUNS2.exe-abf2b6",
+        "aliases": ["storm2"],
+        "game": "storm2",
+        "desc": "Storm 2",
+    },
+    "s1": {
+        "program": "/NSUNS1.exe-a9fe00",
+        "aliases": ["storm1"],
+        "game": "storm1",
+        "desc": "Storm 1 (modded import)",
+    },
+    "s1-debug": {
+        "program": "/NSUNS1_debug.exe-52c7ee",
+        "aliases": [],
+        "game": "storm1",
+        "desc": "Storm 1 debug",
+    },
+    "connections": {
+        "program": "/NSUNSC.exe-4749b3",
+        "aliases": ["nsc", "storm-connections"],
+        "game": "connections",
+        "desc": "Storm Connections",
+    },
+    "revolution": {
+        "program": "/NSUNSR.exe-4e31c2",
+        "aliases": ["rev", "storm-revolution"],
+        "game": "revolution",
+        "desc": "Storm Revolution",
+    },
+    "trilogy": {
+        "program": "/main-69612a",
+        "aliases": ["switch", "switch-trilogy"],
+        "game": None,
+        "desc": "Switch Storm Trilogy NSO (arm64, full symbols)",
+    },
+}
+
+# Manual name CSVs. Build attribution is explicit: NSUNS4.manual.csv disagrees
+# with 1.09 at 0x82320 and is treated as 1.07.
+MANUAL_SOURCES: list[tuple[str, str]] = [
+    ("NSUNS4.manual.csv", "s4-107"),
+    ("NSUNS4_1.09.manual.csv", "s4"),
+    ("NSUNS4_release_109.manual.csv", "s4"),
+    ("s4-1.09.manual.csv", "s4"),
+    ("s4-1.09-adventure.manual.csv", "s4"),
+]
+
+SOURCE_RANK = {"manual": 3, "nucc": 2, "trilogy": 2, "ghidra": 1}
+CONF_RANK = {"high": 3, "medium": 2, "low": 1, "": 0}
+
+ALIASES: dict[str, str] = {}
+for _canon, _meta in BUILDS.items():
+    ALIASES[_canon] = _canon
+    for _a in _meta["aliases"]:
+        ALIASES[_a] = _canon
+
+
+def canonical_build(name: str | None) -> str:
+    if not name:
+        return DEFAULT_BUILD
+    key = name.strip().lower()
+    if key not in ALIASES:
+        raise KeyError(name)
+    return ALIASES[key]
+
+
+def mcp_url(override: str | None = None) -> str:
+    return override or os.environ.get("STORM_RE_MCP") or DEFAULT_MCP
+
+
+def db_path(override: str | None = None) -> Path:
+    if override:
+        return Path(override).expanduser()
+    env = os.environ.get("STORM_RE_DB")
+    if env:
+        return Path(env).expanduser()
+    base = os.environ.get("XDG_DATA_HOME")
+    root = Path(base).expanduser() if base else Path.home() / ".local" / "share"
+    return root / "storm-re" / "storm-re.db"
+
+
+def nucc_root() -> Path:
+    return Path(os.environ.get("STORM_RE_NUCC", "~/nucc-symbols")).expanduser()
+
+
+def manual_root() -> Path:
+    return Path(os.environ.get("STORM_RE_MANUAL", "~/ghidra/storm-research")).expanduser()
+
+
+def trilogy_tsv() -> Path:
+    return Path(os.environ.get("STORM_RE_TRILOGY_TSV", "~/ghidra/trilogy-dynsym.tsv")).expanduser()

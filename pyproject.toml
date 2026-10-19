@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "storm-re"
+version = "0.1.0"
+description = "Storm-aware resolver and decompile cache in front of pyghidra-mcp"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+storm-re = "storm_re.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
