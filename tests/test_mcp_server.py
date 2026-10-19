@@ -8,12 +8,13 @@ from storm_re import mcp_server
 
 
 class ToolSchemaTests(unittest.TestCase):
-    def test_ten_tools(self):
+    def test_eleven_tools(self):
         names = [t["name"] for t in mcp_server.TOOLS]
-        self.assertEqual(len(names), 10)
-        self.assertEqual(len(set(names)), 10)
+        self.assertEqual(len(names), 11)
+        self.assertEqual(len(set(names)), 11)
         self.assertIn("storm_show", names)
         self.assertIn("storm_symbolize", names)
+        self.assertIn("storm_state_surface", names)
         for tool in mcp_server.TOOLS:
             self.assertTrue(tool["description"])
             self.assertEqual(tool["inputSchema"]["type"], "object")
@@ -25,7 +26,7 @@ class ToolSchemaTests(unittest.TestCase):
 
     def test_tools_list(self):
         resp = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 10)
+        self.assertEqual(len(resp["result"]["tools"]), 11)
 
     def test_unknown_tool(self):
         resp = mcp_server.handle_request(
@@ -71,6 +72,16 @@ class ArgvTests(unittest.TestCase):
             None, None,
         )
         self.assertIn("--map", argv)
+
+    def test_state_surface(self):
+        argv = mcp_server.build_argv(
+            "storm_state_surface",
+            {"root": "ccPlayer", "build": "s4", "limit": 5, "max_offset": 0x1000, "seeds": "a,b"},
+            None, None,
+        )
+        self.assertEqual(argv[0], "state_surface")
+        self.assertIn("--max-offset", argv)
+        self.assertIn("--seeds", argv)
 
     def test_symbolize(self):
         argv = mcp_server.build_argv(

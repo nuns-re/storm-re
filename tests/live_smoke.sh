@@ -19,6 +19,8 @@ echo "== xrefs"
 $RUN xrefs ccPlayer::ChangeAction -b s4 --limit 10
 echo "== diff"
 $RUN diff ccPlayer::ChangeAction --from s4 --to s4-debug
+echo "== state surface"
+$RUN state_surface ccPlayer -b s4 --limit 10
 echo "== find"
 $RUN find ChangeAction -b s4 --limit 5
 echo "== stat"

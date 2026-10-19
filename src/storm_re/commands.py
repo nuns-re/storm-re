@@ -20,6 +20,7 @@ from .resolve import (
     resolve_pair,
 )
 from .summarize import summarize
+from .surface import analyze as analyze_surface
 from .symbolize import symbolize_code
 from .text import fmt_addr, one_line, truncate
 from .decomp import load_decomp
@@ -663,6 +664,57 @@ def cmd_symbolize(args) -> int:
         "cache": info,
     }
     emit(args, payload, text)
+    return 0
+
+
+def cmd_state_surface(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = analyze_surface(
+        db,
+        client,
+        args.root,
+        args.build,
+        limit=args.limit,
+        max_offset=args.max_offset,
+        param=args.param,
+        seeds=args.seeds,
+        min_writes=args.min_writes,
+    )
+    fields = result["fields"][: args.max_fields]
+    rows = []
+    for f in fields:
+        size = f["size"]
+        if isinstance(size, list):
+            size = "/".join(str(x) for x in size) if size else "?"
+        elif size is None:
+            size = "?"
+        rows.append(
+            [
+                f["offset"],
+                size,
+                f["kind"],
+                len(f["functions"]),
+                f["confidence"],
+                one_line(f["sample"], 90),
+            ]
+        )
+    stats = result["stats"]
+    lines = [
+        f"root     {result['root']}",
+        f"build    {result['build']}  ({result['param']})",
+        f"seeds    {stats['seeds_analyzed']} analyzed, {stats['seeds_failed']} failed",
+        f"fields   {stats['fields_total']} total, {stats['writable']} writable, "
+        f"{stats['read_only']} read-only  ({stats['reads']} reads, {stats['writes']} writes)",
+        "",
+        _table(["offset", "size", "r/w", "funcs", "conf", "sample"], rows)
+        if rows
+        else "no fields found",
+    ]
+    if result["warnings"]:
+        lines.append(f"warnings: {len(result['warnings'])} (see --json)")
+    lines.append("note: static inference; confirm with a replay trace/snap.")
+    emit(args, {**result, "shown": len(fields)}, "\n".join(lines))
     return 0
 
 

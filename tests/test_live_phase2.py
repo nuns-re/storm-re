@@ -41,6 +41,8 @@ class LiveMCPTests(unittest.TestCase):
             cls.proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             cls.proc.kill()
+        cls.proc.stdout.close()
+        cls.proc.stderr.close()
 
     @classmethod
     def rpc(cls, method, params=None):
@@ -70,7 +72,7 @@ class LiveMCPTests(unittest.TestCase):
         )
         self.proc.stdin.flush()
         resp = self.rpc("tools/list")
-        self.assertEqual(len(resp["result"]["tools"]), 10)
+        self.assertEqual(len(resp["result"]["tools"]), 11)
 
     def test_02_resolve_local(self):
         is_error, data = self.call(

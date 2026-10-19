@@ -177,6 +177,29 @@ TOOLS = [
         },
     },
     {
+        "name": "storm_state_surface",
+        "description": (
+            "Static field-access surface for a root object (ccPlayer, ccBattle, "
+            "or an address). Returns real byte offsets, sizes, read/write counts, "
+            "the functions that touch them, confidence and a sample line. Static "
+            "inference only; confirm rollback fields with a runtime probe."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "root": {"type": "string", "description": "Class prefix, function name, or address"},
+                "build": {"type": "string", "description": "Default s4"},
+                "limit": {"type": "integer", "description": "Max seed functions, default 40"},
+                "max_offset": {"type": "integer", "description": "Default 0x40000"},
+                "param": {"type": "string", "description": "Object parameter, default param_1"},
+                "seeds": {"type": "string", "description": "Comma-separated explicit functions"},
+                "min_writes": {"type": "integer", "description": "Default 0"},
+            },
+            "required": ["root"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "storm_builds",
         "description": "List build aliases, Ghidra programs, SHA-256, image base, symbol and cache counts.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -264,6 +287,17 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
             argv.append("--symbolized")
         if args.get("max_bytes") is not None:
             argv += ["--max-bytes", str(int(args["max_bytes"]))]
+    elif name == "storm_state_surface":
+        argv = [
+            "state_surface", _req(args, "root"),
+            "-b", args.get("build", "s4"),
+            "--limit", str(int(args.get("limit", 40))),
+            "--max-offset", str(int(args.get("max_offset", 0x40000))),
+            "--param", args.get("param", "param_1"),
+            "--min-writes", str(int(args.get("min_writes", 0))),
+        ]
+        if args.get("seeds"):
+            argv += ["--seeds", str(args["seeds"])]
     elif name == "storm_builds":
         argv = ["builds"]
     else:  # storm_stat

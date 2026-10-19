@@ -256,6 +256,34 @@ class DB:
     def name_version(self, build_alias: str) -> str:
         return self.get_meta(f"name_version:{build_alias}", "0") or "0"
 
+    def symbols_prefix(
+        self, build_alias: str, prefix: str, limit: int = 2000
+    ) -> list[sqlite3.Row]:
+        escaped = (
+            prefix.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        rows = list(
+            self.conn.execute(
+                """SELECT * FROM symbol
+                   WHERE build_alias=? AND name LIKE ? ESCAPE '\\'
+                   ORDER BY source_rank DESC, conf_rank DESC,
+                            COALESCE(size,0) DESC, name""",
+                (build_alias, escaped + "%"),
+            )
+        )
+        out, seen = [], set()
+        for row in rows:
+            rva = int(row["rva"])
+            if rva in seen:
+                continue
+            seen.add(rva)
+            out.append(row)
+            if len(out) >= limit:
+                break
+        return out
+
     def symbols_at(self, build_alias: str, rva: int) -> list[sqlite3.Row]:
         return list(
             self.conn.execute(

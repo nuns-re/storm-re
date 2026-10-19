@@ -26,6 +26,7 @@ bin/storm-re diff ccPlayer::ChangeAction --from s4 --to s4-debug --map
 bin/storm-re map ccPlayer::ChangeAction --from s4
 bin/storm-re show input --symbolized
 bin/storm-re symbolize ccPlayer::ChangeAction -b s4
+bin/storm-re state_surface ccPlayer -b s4 --limit 20
 bin/storm-re find ChangeAction
 ```
 
@@ -48,6 +49,7 @@ tailnet MCP.
 | `index [--topic T]` | pre-decompile the hot set into SQLite |
 | `show <topic\|name> [--symbolized]` | read indexed entries / readable code with no backend call |
 | `symbolize <target>` | rewrite `FUN_`/`SUB_`/`DAT_` to Storm names |
+| `state_surface <root>` | static rollback field manifest (offsets, r/w, confidence) |
 | `find <query>` | symbol index, strings, or code search |
 | `stat` | cache hit/size/savings |
 
@@ -63,7 +65,8 @@ bin/storm-re-mcp --db ~/.local/share/storm-re/storm-re.db
 
 Stdio, no third-party packages. Tools: `storm_resolve`, `storm_decomp`,
 `storm_xrefs`, `storm_diff`, `storm_map`, `storm_find`, `storm_show`,
-`storm_builds`, `storm_stat`, `storm_symbolize`. Each tool runs the CLI with `--json`, so the MCP
+`storm_builds`, `storm_stat`, `storm_symbolize`, `storm_state_surface`. Each tool runs the CLI with
+`--json`, so the MCP
 and CLI cannot drift. Responses are capped at 48 KB.
 
 Register it (do not restart a running Ghost Brain service just to load it):
@@ -108,7 +111,7 @@ Trilogy-mediated edge, then an equal RVA. `index` stores the bounded summary, so
 PYTHONPATH=src:tests python3 -m unittest discover -s tests -p 'test_*.py'
 
 # live (needs DB + MCP)
-STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 tests.test_live_phase2 -v
+STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 tests.test_live_phase2 tests.test_live_phase3 tests.test_live_phase3_surface -v
 
 # live, human-readable
 tests/live_smoke.sh

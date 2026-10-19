@@ -118,6 +118,8 @@ class LiveSymbolizeTests(unittest.TestCase):
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
+            proc.stdout.close()
+            proc.stderr.close()
 
 
 if __name__ == "__main__":

@@ -82,6 +82,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--limit", type=int, default=25)
     sp.set_defaults(func=commands.cmd_find)
 
+    sp = sub.add_parser("state_surface", parents=[common], help="static field-access surface for a root")
+    sp.add_argument("root", help="class prefix (ccPlayer), function name, or address")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--limit", type=int, default=40, help="max seed functions")
+    sp.add_argument("--max-offset", type=lambda s: int(s, 0), default=0x40000)
+    sp.add_argument("--param", default="param_1")
+    sp.add_argument("--seeds", help="comma-separated explicit functions (replaces prefix seeds)")
+    sp.add_argument("--min-writes", type=int, default=0)
+    sp.add_argument("--max-fields", type=int, default=120)
+    sp.set_defaults(func=commands.cmd_state_surface)
+
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
 
