@@ -1,0 +1,215 @@
+{
+ "game": "s2",
+ "title": "Storm 2 pause (Free Battle)",
+ "layers": [
+  {
+   "name": "bg",
+   "rect": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "color": "#5a6070"
+  },
+  {
+   "name": "veil",
+   "rect": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "color": "#c8c8c88a"
+  },
+  {
+   "name": "window",
+   "file": "data/ui/cmn/cmn.xfbin",
+   "sprite": "xwindow_han01",
+   "at": [
+    640,
+    350
+   ],
+   "size": [
+    592.5,
+    290
+   ]
+  },
+  {
+   "name": "choicebar",
+   "file": "data/ui/cmn/cmn.xfbin",
+   "sprite": "xcmn_choicebar00",
+   "at": [
+    655,
+    260.0
+   ],
+   "size": [
+    354.9,
+    null
+   ]
+  },
+  {
+   "name": "item0",
+   "text": "1P Command List",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.93,
+   "at": [
+    640,
+    255.5
+   ],
+   "anchor": "mm",
+   "color": "#6e1a0e",
+   "shadow": true
+  },
+  {
+   "name": "item1",
+   "text": "1P Combo List",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.93,
+   "at": [
+    640,
+    292.5
+   ],
+   "anchor": "mm",
+   "color": "#000000",
+   "shadow": false
+  },
+  {
+   "name": "item2",
+   "text": "Change Jutsu Name display",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.93,
+   "at": [
+    640,
+    329.5
+   ],
+   "anchor": "mm",
+   "color": "#000000",
+   "shadow": false
+  },
+  {
+   "name": "item3",
+   "text": "Retry",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.93,
+   "at": [
+    640,
+    366.5
+   ],
+   "anchor": "mm",
+   "color": "#000000",
+   "shadow": false
+  },
+  {
+   "name": "item4",
+   "text": "Return to Character Selection",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.93,
+   "at": [
+    640,
+    403.5
+   ],
+   "anchor": "mm",
+   "color": "#000000",
+   "shadow": false
+  },
+  {
+   "name": "item5",
+   "text": "Return to Game Mode Select",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.93,
+   "at": [
+    640,
+    440.5
+   ],
+   "anchor": "mm",
+   "color": "#000000",
+   "shadow": false
+  },
+  {
+   "name": "help_band",
+   "rect": [
+    0,
+    553,
+    1280,
+    44
+   ],
+   "color": "#00000080",
+   "fade": [
+    160,
+    160
+   ]
+  },
+  {
+   "name": "help_text",
+   "text": "Basic command list for 1P.",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "at": [
+    640,
+    573
+   ],
+   "anchor": "mm",
+   "color": "#ffffff"
+  },
+  {
+   "name": "keyhelp_bar",
+   "rect": [
+    880,
+    622,
+    400,
+    43
+   ],
+   "color": "#000000a0",
+   "fade": [
+    60,
+    0
+   ]
+  },
+  {
+   "name": "key_b",
+   "file": "data/ui/cmn/WIN64/xcmn_button00.xfbin",
+   "sprite": "xcmn_button03",
+   "pattern": 0,
+   "scale": 0.64,
+   "at": [
+    956.5,
+    644
+   ]
+  },
+  {
+   "name": "key_b_label",
+   "text": "Back",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.74,
+   "at": [
+    980,
+    641
+   ],
+   "anchor": "lm",
+   "color": "#ffffff"
+  },
+  {
+   "name": "key_a",
+   "file": "data/ui/cmn/WIN64/xcmn_button00.xfbin",
+   "sprite": "xcmn_button03",
+   "pattern": 1,
+   "scale": 0.64,
+   "at": [
+    1070.5,
+    644
+   ]
+  },
+  {
+   "name": "key_a_label",
+   "text": "Confirm",
+   "game_font": "data/ui/font/xfgame_cmn.fnt.xfbin",
+   "scale": 0.74,
+   "at": [
+    1093,
+    641
+   ],
+   "anchor": "lm",
+   "color": "#ffffff"
+  }
+ ]
+}

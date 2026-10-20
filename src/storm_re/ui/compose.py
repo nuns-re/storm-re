@@ -135,6 +135,59 @@ def auto_map(scene: Scene, dummies: list[str]) -> dict[str, str]:
     return out
 
 
+def nine_slice_bones(scene: Scene, clump_name: str, width: float | None, height: float | None) -> dict:
+    """Bone overrides that stretch a part-per-bone frame clump to width x height (clump px).
+
+    CC2 UI frames (S3 xcmn_window00 _lup/_up/.../_rdown, xcmn_choicebar00 _head/_center/_tail) have one root
+    bone per part. ccUiWindow::SetSize (NSUNS3 0x14073E740) keeps the corner parts, moves them out by half the
+    size change and scales the edge/centre parts by (size - fixed) / centre. Parts are classified by where their
+    model sits relative to the centre part's model; child bones (decorations) follow their parent.
+    """
+    clump = scene.clumps[clump_name]
+    boxes = {}
+    for mref in [m for m in clump.models if m]:
+        model = scene.models.get((mref[1], mref[2]))
+        if model is None or not (0 <= model.coord_index < len(clump.coords)) or clump.parents[model.coord_index] >= 0:
+            continue
+        ref = clump.coords[model.coord_index]
+        loc = scene.coord_local(ref)
+        pts = np.array([(loc @ np.array([*p, 1.0]))[:2] for _g, ms in model.groups for me in ms for p in me.positions])
+        if len(pts):
+            boxes[ref[2]] = (loc, pts.min(0), pts.max(0))
+    centre = next((k for k in boxes if k.endswith("_center")), None)
+    if centre is None:
+        raise ValueError(f"clump {clump_name} has no *_center part to nine-slice around")
+    c0, c1 = boxes[centre][1], boxes[centre][2]
+    lo = np.min([b[1] for b in boxes.values()], 0)
+    hi = np.max([b[2] for b in boxes.values()], 0)
+    want = [width, height]
+    scale, shift = [1.0, 1.0], [0.0, 0.0]
+    for ax in (0, 1):
+        if want[ax] is None:
+            continue
+        mid = c1[ax] - c0[ax]
+        fixed = (hi[ax] - lo[ax]) - mid
+        scale[ax] = max(want[ax] - fixed, 0.0) / mid if mid else 1.0
+        shift[ax] = (want[ax] - (hi[ax] - lo[ax])) / 2
+    cx, cy = (c0 + c1) / 2
+    out = {}
+    for name, (loc, b0, b1) in boxes.items():
+        t, k = [0.0, 0.0], [1.0, 1.0]
+        for ax in (0, 1):
+            if b1[ax] <= c0[ax] + 1e-3:
+                t[ax] = -shift[ax]
+            elif b0[ax] >= c1[ax] - 1e-3:
+                t[ax] = shift[ax]
+            else:  # spans the centre column/row: stretch about the centre
+                k[ax] = scale[ax]
+        m = np.eye(4)
+        m[0, 0], m[1, 1] = k
+        m[0, 3] = t[0] + cx * (1 - k[0])
+        m[1, 3] = t[1] + cy * (1 - k[1])
+        out[name] = m @ loc
+    return out
+
+
 def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, text_rows) -> tuple[Image.Image, dict]:
     canvas = Image.new("RGBA", size, (0, 0, 0, 0))
     info: dict = {"kind": None}
@@ -145,6 +198,16 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
     if "rect" in L:
         x, y, w, h = L["rect"]
         ImageDraw.Draw(canvas).rectangle([x * sx, y * sy, (x + w) * sx, (y + h) * sy], fill=_color(L.get("color"), (0, 0, 0, 160)))
+        if L.get("fade"):  # [left, right] px: alpha ramps in from the rect edges (help / key-help bars)
+            fl, fr_ = L["fade"]
+            ramp = np.ones(size[0], np.float32)
+            xs = np.arange(size[0]) / sx
+            if fl:
+                ramp *= np.clip((xs - x) / fl, 0, 1)
+            if fr_:
+                ramp *= np.clip((x + w - xs) / fr_, 0, 1)
+            a = np.asarray(canvas.getchannel("A"), np.float32) * ramp[None, :]
+            canvas.putalpha(Image.fromarray(a.astype(np.uint8)))
         info["kind"] = "rect"
     elif "image" in L:
         im = Image.open(L["image"]).convert("RGBA")
@@ -179,8 +242,10 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
                     st["alpha"] = ((tr["color"][min(k, len(tr["color"]) - 1)] >> 24) & 0xFF) / 255
         s = float(L.get("scale", 1.0))
         tmp = Image.new("RGBA", (int(size[0] / s) + 1, int(size[1] / s) + 1), (0, 0, 0, 0)) if s != 1 else canvas
+        pat = L.get("pattern")  # int = every part, or {part: pattern} (JSON keys are strings)
+        pat = {i: pat for i in range(len(sp.parts))} if isinstance(pat, int) else             {int(k): v for k, v in pat.items()} if pat else None
         placed = render2d.draw_sprite(tmp, sp, A.textures(f), at=(at[0] * sx / s, at[1] * sy / s),
-                                      pattern=L.get("pattern"), part_state=state,
+                                      pattern=pat, part_state=state,
                                       opacity=float(L.get("opacity", 1.0)))
         if s != 1:
             canvas.alpha_composite(tmp.resize((int(tmp.width * s), int(tmp.height * s)))
@@ -221,7 +286,9 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
                     raise ValueError(f"dummy {at_['dummy']!r} not in anm {at_['anm']}: {', '.join(dm)}")
                 root, dop = dm[at_["dummy"]]
                 op *= dop
-            tris = render3d.collect_clump(sc, L["clump"], offset @ root, opacity=op, cam=cam, size=size)
+            over = nine_slice_bones(sc, L["clump"], *L["size"]) if L.get("size") else None
+            tris = render3d.collect_clump(sc, L["clump"], offset @ root, opacity=op, cam=cam, size=size,
+                                          overrides=over)
             if not tris and L["clump"] not in sc.clumps:
                 raise ValueError(f"clump {L['clump']!r} not in {f}; have: {', '.join(sc.clumps)}")
             info.update(kind="clump")

@@ -66,16 +66,64 @@ orthographically (`camera: "perspective"` is available).
   size × scale + spacing per character).
 - `PLAT` in exe paths = `WIN64`; `LANG` = `eng` / `fre` / …
 
+## Storm 2 specifics
+
+- Pause = `ccScenePauseDuel::Activated` (0x140468D58) → `ccUiSelectWindowNS2`
+  ("pausemenu"). There is no chunk named "pause": the window is the 2D sprite
+  `xwindow_han01` and the marker `xcmn_choicebar00`, both in `data/ui/cmn/cmn.xfbin`
+  (`CreateUiObject` 0x14050FFBC), text in `xfgame_cmn`. `ccScenePauseDuel::Initialize`
+  draws the captured battle frame through `xbattle_back` (`data/ui/duel/battlecmn.xfbin`).
+- Free-battle items: table 0x1408405B0 of {label, help, result}
+  (`FUN_140469dc0`): `battlestartmenu_053/055/025/048/046/021`, helps
+  `054/056/027/019/076/061`.
+- Layout (`CtrlDesign` 0x14051073C, `Initialize` 0x140510C28): centre
+  (screen_w/2, 350); W = max(250, widest item) + 180 (+100 instead of +180 with a
+  title); H = n·fh + (n−1)·12 + 80; text top = cy + 40 − H/2; marker at
+  (cx + 15, top + (fh + 12)·sel + 15), width max(170, item width + 120).
+- Measured: item widths use the font at 0.9 (445 px advance → 400, W = 580
+  exactly), glyphs draw at about 0.93, fh = 25. The sprite needs W + 12 to show
+  the parchment at x 354..925. Selected text is dark red (≈ #6e1a0e) with a drop
+  shadow; normal text black. The help line draws at native glyph scale (y 574);
+  the backdrop is the frame under a grey veil (×0.46 + 108) with the 3D scene
+  blurred (the HUD is not; the recipe does not blur).
+
 ## Storm 3 specifics
 
 - Pause = `ccUiAppSelectWindow` over `data/ui/duel/duel_cmn00.xfbin` with the window
   prefix `duel_window00` (anms `_inout` / `_loop`; `dummy_%s_inout` is played forward
   to open and backward to close). Items per mode come from
   `ccUiPauseMenu<Mode>` (free battle: vtables at 0x1408c7ec0.., labels
-  `battlestartmenu_011/013/002/007/006`, `MSG_ReturnToModeSel`).
-- The generic select-window row layout (`source\ui\ccUiSelectWindow.cpp`) is
-  not traced yet, and no live S3 pause capture exists. Treat S3 compositions as
-  unverified until one is taken.
+  `battlestartmenu_011/013/002/007/006`, `MSG_ReturnToModeSel`; helps
+  `012/014/003/001/036/038`, each stored next to its label in .rdata).
+- `ccUiWindow::Initialize` (0x14073DC20) looks for `<prefix>_inout` and a
+  `<prefix>` clump in the given xfbin and falls back to `xcmn_window00` in
+  `data/ui/cmn/xcmn00.xfbin`. duel_cmn00 has only the `duel_window00` anms, so the
+  frame is the 9-part `xcmn_window00` clump (`_lup/_up/_rup/_left/_center/_right/
+  _ldown/_down/_rdown`, table 0x140B6CC10, plus `design_lup/rdown` children).
+  `ccUiWindow::SetSize` (0x14073E740) keeps corners and scales edges by
+  (size − fixed) / centre. Compose: clump layers take `"size": [w, h]`.
+- Rows: `ccUiSelectList` (font `xfgame_cmn`, gap +0x80 = 12.0, `DrawList`
+  0x140760320: selected row colour 0xff0000ff, marker `xcmn_choicebar00` clump
+  from xcmn00, head/centre/tail, 9-sliced like the window).
+  `ccUiAppSelectWindow` lays out in a 1280×720 virtual screen.
+- Measured: glyphs at native scale, rows 40 px apart, frame = widest advance + 161
+  by list height + 120 centred on (640, 360) (x 354..925, y 194..525); selected
+  text (244, 0, 0); marker visible width = advance + 108; backdrop ×0.36; help line
+  letter-spaced (advance ×1.07) at y 591 on a black band; key help bar y 629..671.
+- The `duel_pauseplate00/01` clumps in duel_cmn00 are not part of this pause.
+
+## Renderer notes (S2/S3)
+
+- S2/S3 `nuccChunkFont` glyph records store bearing y as the ascent (22 for a
+  capital); S1 stores 0. `BitmapFont` places glyphs on a baseline at the font's
+  max ascent.
+- NUD mesh `dst_factor` 1 = plain alpha blend (backgrounds, `_sdw` shadows),
+  2 = additive (`*_eff` glows only). Treating 1 as additive washed decorations to white.
+- Triangles of one model, and parts of one clump in the same depth layer, are
+  rasterised into a shared layer by replacement and blended once; blending each
+  triangle darkened the seams between a quad's triangles and between 9-slice parts.
+- Sprite layers take `"pattern": n` (all parts) or `{part: n}`; rect layers take
+  `"fade": [left, right]` px for the help / key-help bars.
 
 ## Live capture (Storm 1)
 
@@ -88,8 +136,30 @@ reaches `ccGameDuel::CallStartMenu`. Use short presses (about 0.1 s), because
 held input auto-repeats in menus. The mode-select screen saves on START, so
 avoid it there.
 
+## Live capture (Storm 2 / Storm 3 HD)
+
+Use isolated copies (`F:\dev\agent-<x>`: exe + dlls copied, `data` a junction to
+the Steam folder) with the perf proxies (`xinput9_1_0.dll` from storm2perf /
+storm3perf). `[test] block_real_pads=1 block_keyboard=1 no_focus=1 vpads=2
+private_saves=1` (the save is seeded read-only from Steam into `private_saves\`),
+and `[replay] enabled=1 ui=0 auto_record=0`, `[training] enabled=0`: without the
+replay module the game never calls `XInputGetState` and the virtual pad does
+nothing; ui/training off keeps the pause menu stock. Drive with
+`storm<N>perf.cmd` (`until_scene`, `press <pad> <hex> <ms> <gap>`, `shot x.bmp` =
+in-process back buffer). XInput bits: START 0x10, A 0x1000, B 0x2000, Y 0x8000,
+Down 0x2. Free Battle to a battle: S2 scenes 174 → 106 → 166 → 28; S3 14 → 19 →
+23 → 347 → 22 (Y = random select). Launch only with ≥ 12 GB free commit.
+
 ## Recipes
 
 `docs/ui-recipes/s1_pause.py` writes the Storm 1 1P-vs-COM pause spec.
 `tests/test_ui.py` checks the spec against the live capture's geometry: window
 x 277..1000, y 223..496, rows 44 px apart.
+
+`docs/ui-recipes/s2_pause.py` and `s3_pause.py` write the Free Battle pause
+(`[selected_row] [out.json] [background.png]`). Against the 2026-10-20 captures
+the frame, all six rows and the marker land within 1–2 px for every cursor row,
+as do help and key-help text. Mean absolute error inside the frame is 1.7–3.0
+levels (S3) and 8.5–9.3 (S2, glyph antialiasing). `tests/test_ui.py` checks
+frame edges and row tops: S2 x 354..925 y 211..488, rows from 246; S3 x 354..925
+y 194..525, rows from 252, 40 apart.

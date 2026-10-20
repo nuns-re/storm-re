@@ -48,6 +48,8 @@ class BitmapFont:
             code = struct.unpack_from(">H", h, o + 0x16)[0]
             self.glyphs.setdefault(code, Glyph(x, y, w, gh, bx / 64, by / 64, adv / 64))
         self.cell = max((g.h for g in self.glyphs.values()), default=28)
+        # S2/S3 fonts store bearing y as the ascent above the baseline (S1 stores 0)
+        self.ascent = max((g.by for g in self.glyphs.values()), default=0.0)
         # the atlas has no space glyph; 0.4 em is a visual fallback, not from the code
         self.glyphs.setdefault(0x20, Glyph(0, 0, 0, 0, 0, 0, round(self.cell * 0.4)))
         self.atlas = self._atlas(chunk_data[8 + hs:8 + hs + ds])
@@ -90,7 +92,7 @@ class BitmapFont:
                 pad = (advance - g.adv) / 2 if advance else 0.0
                 if g.w and g.h:
                     cell = self.atlas.crop((g.x, g.y, g.x + g.w, g.y + g.h))
-                    img.alpha_composite(cell, (max(0, int(round(x + pad + g.bx))), int(round(y - g.by))))
+                    img.alpha_composite(cell, (max(0, int(round(x + pad + g.bx))), int(round(y + self.ascent - g.by))))
                 x += advance or g.adv * tracking
             y += self.cell
         # keep the logical string box so callers anchor on the measured width

@@ -2,7 +2,9 @@
 
 Live tests skip when ~/storm-cpk-extracted is absent. The Storm 1 pause numbers come from a
 live capture (NSUNS1 1P vs COM, 2026-10-19): window x 277..1000, y 223..496 at 1280x720,
-rows 44 px apart; the recreation must stay within a few pixels of them.
+rows 44 px apart; the recreation must stay within a few pixels of them. The Storm 2 and Storm 3 HD
+pause numbers come from live Free Battle captures taken 2026-10-20 (in-process back-buffer shots at
+1280x720), measured with the same detectors the tests apply to the recreation.
 """
 
 import json
@@ -10,11 +12,15 @@ import struct
 import unittest
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 from storm_re.ui import font, scene, sprite, text
 from storm_re.ui.xfbin import Chunk, read as read_xfbin
 
 ROOT = Path("~/storm-cpk-extracted").expanduser()
 S1 = ROOT / "storm1/data/disc/dataRegion"
+S2 = ROOT / "storm2/data/disc/dataRegion"
 S3 = ROOT / "storm3hd/data/disc/dataRegion"
 HAVE_ASSETS = (S1 / "data/interface/battle/eng/xbattle_startmenu.xfbin").is_file()
 
@@ -60,6 +66,60 @@ class SpriteFormatTests(unittest.TestCase):
         a = sprite.parse_sprite_anm(ch)
         self.assertEqual(a["frames"], 2)
         self.assertEqual(a["tracks"][0]["offset"], [[0.0, 0.0], [-0.5, 0.0]])
+
+
+class FontFormatTests(unittest.TestCase):
+    def test_glyphs_sit_on_the_baseline_when_bearing_y_is_an_ascent(self):
+        # S2/S3 NFH glyph records store bearing y as the ascent (22 for a capital); drawing at y - by put
+        # every glyph above the image and the S2/S3 pause text rendered empty.
+        from storm_re.ui.font import BitmapFont, Glyph
+        f = BitmapFont.__new__(BitmapFont)
+        f.glyphs = {ord("A"): Glyph(0, 0, 4, 22, 0, 22, 5), ord("e"): Glyph(4, 0, 4, 16, 0, 16, 5)}
+        f.cell, f.ascent = 28, 22.0
+        f.atlas = Image.new("RGBA", (8, 22), (255, 255, 255, 255))
+        im = f.render("Ae")
+        a = np.asarray(im.getchannel("A"))
+        self.assertGreater(a[:, :4].sum(), 0)
+        self.assertEqual(int(np.nonzero(a[:, :4].any(1))[0].max()), int(np.nonzero(a[:, 5:9].any(1))[0].max()))
+
+
+class RenderRuleTests(unittest.TestCase):
+    def test_quad_has_no_diagonal_seam(self):
+        # a half-transparent quad: blending its two triangles separately darkened the shared diagonal
+        from storm_re.ui import render3d
+        tex = Image.new("RGBA", (4, 4), (200, 100, 50, 128))
+        pts = [(10, 10), (50, 10), (10, 40), (50, 40)]
+        uv = [(0, 0), (1, 0), (0, 1), (1, 1)]
+        tris = [render3d.Tri(0, 0, [pts[i] for i in ix], [uv[i] for i in ix], tex, (255, 255, 255, 255), False, "c/q")
+                for ix in ((0, 1, 2), (2, 1, 3))]
+        a = np.asarray(render3d.draw(tris, (64, 64)))[12:38, 12:48, 3]
+        self.assertEqual(int(a.min()), int(a.max()))
+
+    def test_nud_dst_factor_1_is_alpha_blend_and_2_is_additive(self):
+        # S3 HD UI: dst 1 = backgrounds and *_sdw shadows (113 meshes), dst 2 = *_eff glows only. Treating 1 as
+        # additive washed the S3 window's tinted corner decorations out to white.
+        from storm_re.ui import render3d, scene
+        sc = render3d.Scene()
+        quad = dict(positions=[(0, 0, 0), (10, 0, 0), (0, 10, 0)], uvs=[(0, 0)] * 3, colors=[(255, 255, 255, 255)] * 3,
+                    triangles=[(0, 1, 2)], src_factor=1)
+        for name, dst in (("bg", 1), ("eff", 2)):
+            sc.models[("p", name)] = scene.Model(name, None, -1, [], [("g", [scene.Mesh(**quad, dst_factor=dst)])])
+        sc.clumps["c"] = scene.Clump("c", [], [], [("nuccChunkModel", "p", "bg"), ("nuccChunkModel", "p", "eff")])
+        tris = render3d.collect_clump(sc, "c", np.eye(4))
+        self.assertEqual({t.label.split("/")[1]: t.additive for t in tris}, {"bg": False, "eff": True})
+
+
+class NineSliceClumpTests(unittest.TestCase):
+    @unittest.skipUnless((S3 / "data/ui/cmn/xcmn00.xfbin").is_file(), "extracted Storm 3 HD assets not present")
+    def test_window_frame_grows_to_the_requested_size_with_fixed_corners(self):
+        from storm_re.ui import compose
+        A = compose.Assets(lambda f: str(S3 / f))
+        for w, h in ((300, 200), (588, 348)):
+            _im, info = compose.render_layer({"file": "data/ui/cmn/xcmn00.xfbin", "clump": "xcmn_window00",
+                                              "at": [640, 360], "size": [w, h]}, A, (1280, 720), 0, "eng", "s3", lambda: [])
+            x0, y0, x1, y1 = info["bbox"]
+            self.assertLessEqual(abs((x1 - x0) - w), 4, info["bbox"])
+            self.assertLessEqual(abs((y1 - y0) - h), 4, info["bbox"])
 
 
 class TextFormatTests(unittest.TestCase):
@@ -123,6 +183,76 @@ class Storm1PauseRecreationTests(unittest.TestCase):
             self.assertLessEqual(abs(got - want), 8, by["window"]["bbox"])
         centers = [(by[f"item{i}"]["bbox"][1] + by[f"item{i}"]["bbox"][3]) / 2 for i in range(5)]
         self.assertTrue(all(abs((b - a) - 44) <= 2 for a, b in zip(centers, centers[1:])), centers)
+
+
+
+def _frame(img: np.ndarray, y: int, x: int, thr: int) -> tuple[int, int, int, int]:
+    """First pixel brighter than thr (RGB sum) scanning in from each side along row y / column x."""
+    L = img[..., :3].astype(int).sum(2)
+    row, col = L[y], L[:, x]
+    return (next(i for i in range(300, x) if row[i] > thr), next(i for i in range(980, x, -1) if row[i] > thr),
+            next(i for i in range(150, y) if col[i] > thr), next(i for i in range(560, y, -1) if col[i] > thr))
+
+
+def _ink_row_tops(img: np.ndarray, box) -> list[int]:
+    """Top y of each text row inside box: near-black or red ink, as measured on the live captures."""
+    a = img[..., :3].astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ink = ((r < 90) & (g < 90) & (b < 90)) | ((r > 150) & (g < 60) & (b < 60)) | ((r - g > 50) & (r < 140) & (g < 60))
+    x0, y0, x1, y1 = box
+    prof = ink[y0:y1, x0:x1].sum(1)
+    tops, start = [], None
+    for i, v in enumerate(list(prof) + [0]):
+        if v > 2 and start is None:
+            start = i
+        if v <= 2 and start is not None:
+            if i - start > 6:
+                tops.append(start + y0)
+            start = None
+    return tops
+
+
+def _render_fixture(name: str, root: Path) -> np.ndarray:
+    from storm_re.ui import compose
+    spec = json.loads((Path(__file__).parent / f"fixtures/{name}").read_text())
+    flat, _layers, _a = compose.render(spec, lambda f: str(root / f))
+    return np.asarray(flat.convert("RGB"))
+
+
+@unittest.skipUnless((S2 / "data/ui/cmn/cmn.xfbin").is_file(), "extracted Storm 2 assets not present")
+class Storm2PauseRecreationTests(unittest.TestCase):
+    """docs/ui-recipes/s2_pause.py (cursor on row 0) against the live NSUNS2 Free Battle capture."""
+
+    def test_window_matches_the_live_capture(self):
+        # live: parchment inside x 354..925, y 211..488 (centre (640, 350) from ccUiSelectWindowNS2::Initialize)
+        got = _frame(_render_fixture("s2_pause_spec.json", S2), 350, 640, 500)
+        for g, want in zip(got, (354, 925, 211, 488)):
+            self.assertLessEqual(abs(g - want), 3, got)
+
+    def test_rows_match_the_live_capture(self):
+        # live ink tops; rows are fh 25 + 12 apart (CtrlDesign), first row at cy + 40 - H/2
+        tops = _ink_row_tops(_render_fixture("s2_pause_spec.json", S2), (400, 225, 880, 470))
+        self.assertEqual(len(tops), 6, tops)
+        for g, want in zip(tops, (246, 285, 322, 359, 395, 432)):
+            self.assertLessEqual(abs(g - want), 2, tops)
+
+
+@unittest.skipUnless((S3 / "data/ui/cmn/xcmn00.xfbin").is_file(), "extracted Storm 3 HD assets not present")
+class Storm3PauseRecreationTests(unittest.TestCase):
+    """docs/ui-recipes/s3_pause.py (cursor on row 0) against the live NSUNS3 Free Battle capture."""
+
+    def test_window_matches_the_live_capture(self):
+        # live: 9-slice xcmn_window00 frame x 354..925, y 194..525
+        got = _frame(_render_fixture("s3_pause_spec.json", S3), 300, 640, 400)
+        for g, want in zip(got, (354, 925, 194, 525)):
+            self.assertLessEqual(abs(g - want), 3, got)
+
+    def test_rows_match_the_live_capture(self):
+        # live ink tops, 40 px apart (28 + ccUiSelectList gap 12)
+        tops = _ink_row_tops(_render_fixture("s3_pause_spec.json", S3), (380, 230, 900, 490))
+        self.assertEqual(len(tops), 6, tops)
+        for g, want in zip(tops, (252, 292, 332, 372, 411, 451)):
+            self.assertLessEqual(abs(g - want), 2, tops)
 
 
 if __name__ == "__main__":

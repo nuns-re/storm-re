@@ -229,11 +229,11 @@ def _project(p: np.ndarray, cam: dict | None, size) -> tuple[float, float, float
 
 
 def collect_clump(scene: Scene, clump_name: str, root: np.ndarray, opacity: float = 1.0,
-                  cam: dict | None = None, size=SCREEN, order: int = 0) -> list[Tri]:
+                  cam: dict | None = None, size=SCREEN, order: int = 0, overrides: dict | None = None) -> list[Tri]:
     clump = scene.clumps.get(clump_name)
     if clump is None:
         return []
-    mats = scene.clump_matrices(clump, root)
+    mats = scene.clump_matrices(clump, root, overrides)
     tris: list[Tri] = []
     model_refs = [m for m in clump.models if m]
     for g in clump.groups:  # model groups (LOD/variants) add more models
@@ -251,7 +251,8 @@ def collect_clump(scene: Scene, clump_name: str, root: np.ndarray, opacity: floa
             for mesh in meshes:
                 pts = [world @ np.array([*p, 1.0]) for p in mesh.positions]
                 scr = [_project(p, cam, size) for p in pts]
-                additive = mesh.dst_factor in (1, 2) and mesh.src_factor not in (0,)
+                # NUD dst factor: 1 = alpha blend (backgrounds, _sdw shadows), 2 = additive (*_eff glows)
+                additive = mesh.dst_factor == 2 and mesh.src_factor not in (0,)
                 for a, b, c in mesh.triangles:
                     if max(a, b, c) >= len(scr):
                         continue
@@ -266,13 +267,45 @@ def collect_clump(scene: Scene, clump_name: str, root: np.ndarray, opacity: floa
 
 def draw(tris: list[Tri], size=SCREEN, background=(0, 0, 0, 0)) -> Image.Image:
     canvas = Image.new("RGBA", size, background)
-    # painter's order: far (larger z, camera looks +z) first, then authoring order
-    for t in sorted(tris, key=lambda t: (-t.z, t.order)):
-        _draw_tri(canvas, t)
+    # painter's order: far (larger z, camera looks +z) first, then authoring order.
+    # Consecutive triangles of one model go into a model layer by paste (replace), then that layer is blended
+    # once: blending each triangle would blend a quad's shared diagonal twice and leave a visible seam.
+    # Parts of one clump that lie in the same depth layer (a 9-slice frame's corners/edges/centre) share a layer too:
+    # their touching edge pixels would otherwise be blended twice. Decorations in another depth layer blend on top.
+    zs: dict = {}
+    for t in tris:  # one depth per model, so a model's triangles stay together
+        zs.setdefault((t.label, t.order), []).append(t.z)
+    mz = {k: round(sum(v) / len(v), 3) for k, v in zs.items()}
+
+    def key(t):
+        return (t.label.split("/")[0], mz[(t.label, t.order)], t.additive, t.order // 100)
+    group: list[Tri] = []
+    for t in sorted(tris, key=lambda t: (-mz[(t.label, t.order)], t.order, t.label)):
+        if group and key(t) != key(group[0]):
+            _draw_group(canvas, group)
+            group = []
+        group.append(t)
+    if group:
+        _draw_group(canvas, group)
     return canvas
 
 
-def _draw_tri(canvas: Image.Image, t: Tri) -> None:
+def _draw_group(canvas: Image.Image, group: list[Tri]) -> None:
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    for t in group:
+        _draw_tri(layer, t, paste=True)
+    if group[0].additive:
+        la = np.asarray(layer).astype(np.float32)
+        ba = np.asarray(canvas).astype(np.float32)
+        k = la[..., 3:4] / 255
+        ba[..., :3] = np.minimum(ba[..., :3] + la[..., :3] * k, 255)
+        ba[..., 3] = np.maximum(ba[..., 3], la[..., 3])
+        canvas.paste(Image.fromarray(ba.astype(np.uint8)))
+    else:
+        canvas.alpha_composite(layer)
+
+
+def _draw_tri(canvas: Image.Image, t: Tri, paste: bool = False) -> None:
     xs = [p[0] for p in t.screen]
     ys = [p[1] for p in t.screen]
     x0, y0 = max(int(math.floor(min(xs))), 0), max(int(math.floor(min(ys))), 0)
@@ -296,7 +329,11 @@ def _draw_tri(canvas: Image.Image, t: Tri) -> None:
             layer = Image.merge("RGBA", (r.point(lambda v: v * cr // 255), g.point(lambda v: v * cg // 255),
                                          b.point(lambda v: v * cb // 255), a.point(lambda v: v * ca // 255)))
     mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).polygon([(x - x0, y - y0) for x, y in t.screen], fill=255)
+    # fill + outline: without the edge pixels the two triangles of a quad leave a visible diagonal seam
+    ImageDraw.Draw(mask).polygon([(x - x0, y - y0) for x, y in t.screen], fill=255, outline=255)
+    if paste:  # model layer: the triangle replaces what is under it (see draw)
+        canvas.paste(layer, (x0, y0), mask)
+        return
     a = layer.getchannel("A")
     layer.putalpha(Image.fromarray(np.minimum(np.asarray(a), np.asarray(mask))))
     if t.additive:
