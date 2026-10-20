@@ -27,7 +27,8 @@ Spec (JSON):
   ]
 }
 "at" for clumps is added to the clump/dummy origin (screen px, y down).
-Every layer may carry "name" and "frame_offset" (for animated exports).
+Every layer may carry "name" and "frame_offset" (for animated exports), "layer_opacity" (alpha
+multiplier) and "layer_tint" ([r, g, b] or one number: RGB multiplier on the rendered layer).
 """
 
 from __future__ import annotations
@@ -307,12 +308,22 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
             mapping = auto_map(sc, list(dm))
             mapping.update(L.get("map", {}))
             placed = []
+            # a dummy whose anm target IS the clump's root coord poses that bone: override it rather than
+            # stacking the anm pose on the coord's own rest pose (which applies a 180 deg X flip twice)
+            targets = {e["target"][0]: e["target"][1] for e in sc.anms[L["layout"]]["entries"]
+                       if e["format"] == 1 and e["target"] and e["target"][0] != "other"}
             for k, (dname, cname) in enumerate(sorted(mapping.items())):
                 if dname not in dm or cname not in sc.clumps:
                     continue
                 m, op = dm[dname]
-                tris += render3d.collect_clump(sc, cname, offset @ m, opacity=op * float(L.get("opacity", 1)),
-                                               cam=cam, size=size, order=k * 100)
+                clump = sc.clumps[cname]
+                ref = targets.get(dname)
+                if ref and clump.coords and clump.parents[0] < 0 and tuple(ref) == tuple(clump.coords[0]):
+                    root, over = offset, {clump.coords[0][2]: m}
+                else:
+                    root, over = offset @ m, None
+                tris += render3d.collect_clump(sc, cname, root, opacity=op * float(L.get("opacity", 1)),
+                                               cam=cam, size=size, order=k * 100, overrides=over)
                 placed.append({"dummy": dname, "clump": cname,
                                "pos": [round(float(v), 2) for v in m[:3, 3]], "opacity": round(op, 3)})
             info.update(kind="layout", anm=L["layout"], placed=placed,
@@ -384,6 +395,11 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
             canvas.putalpha(ImageChops.multiply(canvas.getchannel("A"), m))
     else:
         raise ValueError(f"layer needs one of rect/image/texture/sprite/clump/layout/text/msg: {L}")
+    tint = L.get("layer_tint")
+    if tint is not None:  # RGB multiplier on the finished layer: [r, g, b] or one number (S3 timeline: unselected 0.5)
+        f = [float(tint)] * 3 if isinstance(tint, (int, float)) else [float(v) for v in tint]
+        r, g, b, a = canvas.split()
+        canvas = Image.merge("RGBA", [c.point(lambda v, k=k: min(255, int(v * k))) for c, k in zip((r, g, b), f)] + [a])
     op = L.get("layer_opacity")
     if op is not None:
         a = canvas.getchannel("A").point(lambda v: int(v * float(op)))

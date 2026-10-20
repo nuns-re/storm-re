@@ -29,7 +29,7 @@ def euler_matrix(rx: float, ry: float, rz: float) -> np.ndarray:
     rxm = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
     rym = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
     rzm = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
-    return rzm @ rym @ rxm
+    return rxm @ rym @ rzm  # X applied last: nnp_window00_sotowakushadow (-180, 0, -90) lands bottom-right, as live
 
 
 def quat_matrix(x: float, y: float, z: float, w: float) -> np.ndarray:
@@ -93,7 +93,7 @@ def entry_state(entry: dict, frame: float) -> dict:
         elif kind == "scale16":
             out["scale"] = [c / 4096 for c in v]
         elif kind == "opacity16":
-            out["opacity"] = v[0] / 32767
+            out["opacity"] = min(1.0, (v[0] & 0xFFFF) / 32767)  # unsigned: fude*_eff_loop peaks at 0x8000 (= 1.0)
         elif kind == "float":
             out["opacity" if slot != "pos" else slot] = v[0]
     return out
@@ -424,12 +424,14 @@ def _draw_tri(canvas: Image.Image, t: Tri, paste: bool = False) -> None:
             layer = _gouraud(layer, t, x0, y0, w, h)
     else:
         tw, th = t.tex.size
-        src = [(u * tw, v * th) for u, v in t.uv]
+        # sample through a wrapped border, like the GPU's repeat addressing: at a UV edge (0 or 1) PIL would
+        # blend with transparency outside the image (S3 timeline paper: a seam every 320 px tile)
+        src = [(u * tw + _WRAP_PAD, v * th + _WRAP_PAD) for u, v in t.uv]
         dst = [(x - x0, y - y0) for x, y in t.screen]
         m = _affine_from_tris(dst, src)
         if m is None:
             return
-        layer = t.tex.transform((w, h), Image.AFFINE, m, resample=Image.BILINEAR)
+        layer = _wrap_padded(t.tex).transform((w, h), Image.AFFINE, m, resample=Image.BILINEAR)
         if t.vcols:  # Gouraud: vertex colours vary (gradient bars, tinted plates)
             layer = _gouraud(layer, t, x0, y0, w, h)
         elif t.color != (255, 255, 255, 255):
@@ -455,6 +457,19 @@ def _draw_tri(canvas: Image.Image, t: Tri, paste: bool = False) -> None:
         canvas.paste(Image.fromarray(ba.astype(np.uint8)), (x0, y0))
     else:
         canvas.alpha_composite(layer, (x0, y0))
+
+
+_WRAP_PAD = 2
+_wrap_cache: dict = {}
+
+
+def _wrap_padded(tex: Image.Image) -> Image.Image:
+    """tex with a _WRAP_PAD-texel border copied from the opposite edges (cached per texture)."""
+    hit = _wrap_cache.get(id(tex))
+    if hit is None or hit[0] is not tex:
+        arr = np.pad(np.asarray(tex.convert("RGBA")), ((_WRAP_PAD, _WRAP_PAD), (_WRAP_PAD, _WRAP_PAD), (0, 0)), mode="wrap")
+        hit = _wrap_cache[id(tex)] = (tex, Image.fromarray(arr, "RGBA"))
+    return hit[1]
 
 
 def _affine_from_tris(dst, src):
