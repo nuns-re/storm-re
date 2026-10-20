@@ -86,8 +86,8 @@ def entry_state(entry: dict, frame: float) -> dict:
             out[slot] = v
         elif kind == "euler":
             out["rot"] = euler_matrix(*v)
-        elif kind == "quat":
-            out["rot"] = quat_matrix(*v)
+        elif kind == "quat":  # 3ds Max quaternions turn the other way: conjugate (kibaku_fuda: rest euler -90, key +90)
+            out["rot"] = quat_matrix(-v[0], -v[1], -v[2], v[3])
         elif kind == "quat16":
             out["rot"] = quat_matrix(*(c / 16384 for c in v))
         elif kind == "scale16":
@@ -187,6 +187,87 @@ class Scene:
             out[name] = (world(key), opac.get(name, 1.0))
         return out
 
+    def anm_object(self, anm_name: str, frame: float = 0) -> list[tuple[str, set, dict, dict]]:
+        """What a CC2 anm instance draws: [(clump, model names, bone locals, bone opacity)] per referenced clump.
+
+        S2 UI objects (ccUi* with an anm name, e.g. xcmn_index_exp, xcmn_arrow_b) are an anm that poses a subset of
+        a shared clump's models; drawing the whole clump would show every variant at once."""
+        anm = self.anms[anm_name]
+        loc = self.bone_locals(anm_name, frame)
+        op = {}
+        for e in anm["entries"]:
+            if e["format"] == 1 and e["target"] and e["target"][0] != "other":
+                v = float(entry_state(e, frame).get("opacity", 1.0))
+                ref = e["target"][1]
+                # keyed by coord chunk: two coords can share a display name (xcmn_index: hed02 and hed07)
+                op[ref[2] if ref else e["target"][0]] = v if v >= 0 else 1.0  # -1 = no opacity track on this bone
+        out = []
+        for c in anm.get("clumps", []):
+            name = c["clump"][1][2]
+            # anm bone names are the coord's display name; map them to the clump's coord chunk names
+            loc_c, op_c = {}, {}
+            for (_disp, ref) in c["bones"]:
+                if ref and ref[0] == "nuccChunkCoord":
+                    if ref[2] in loc:
+                        loc_c[ref[2]] = loc[ref[2]]
+                    if ref[2] in op:
+                        op_c[ref[2]] = op[ref[2]]
+            # the anm can re-parent bones (coord_parents): xcmn_index hangs the sun ring hed02 under the disc hed00,
+            # so the ring follows the disc and sits 4 units in front of it. Fold such parents into the child local.
+            cl = self.clumps.get(name)
+            if cl is not None:
+                ci = anm.get("clumps", []).index(c)
+                names = [ref[2] if ref and ref[0] == "nuccChunkCoord" else None for (_d, ref) in c["bones"]]
+                idx = {r[2]: i for i, r in enumerate(cl.coords) if r}
+                links = {cb: pb for pc, pb, cc, cb in anm.get("parents", []) if pc == cc == ci}
+
+                def fold(b, depth=0):
+                    child, pb = names[b] if b < len(names) else None, links.get(b)
+                    par = names[pb] if pb is not None and pb < len(names) else None
+                    if child is None or par is None or depth > 32 or child not in idx or par not in idx:
+                        return
+                    if cl.parents[idx[child]] == idx[par] or par not in loc_c:
+                        return
+                    fold(pb, depth + 1)
+                    links.pop(b)
+                    loc_c[child] = loc_c[par] @ loc_c.get(child, self.coord_local(cl.coords[idx[child]]))
+                    op_c[child] = op_c.get(child, 1.0) * op_c.get(par, 1.0)
+                for b in list(links):
+                    if b in links:
+                        fold(b)
+            out.append((name, {m[1][2] for m in c["models"] if m and m[1]}, loc_c, op_c))
+        return out
+
+    def bone_locals(self, anm_name: str, frame: float = 0) -> dict[str, np.ndarray]:
+        """Coord chunk name -> animated local matrix (anm coord entries), for posing a clump's own bones."""
+        out: dict = {}
+        for e in self.anms.get(anm_name, {}).get("entries", []):
+            if e["format"] != 1 or not e["target"] or e["target"][0] == "other":
+                continue
+            st = entry_state(e, frame)
+            ref = e["target"][1]
+            co = self.coords.get((ref[1], ref[2])) if ref else None
+            pos = st.get("pos", co.pos if co else (0, 0, 0))
+            rot = st.get("rot", euler_matrix(*co.rot) if co else np.eye(3))
+            scl = st.get("scale", co.scale if co else (1, 1, 1))
+            out[ref[2] if ref else e["target"][0]] = trs(pos, rot, scl)
+        return out
+
+    def material_state(self, anm_name: str, frame: float = 0) -> dict:
+        """Material name -> (u offset, v offset, RGBA multiplier) from an anm's material entries (format 4).
+
+        The 18 curves are float tracks; 0/1 move the UV (S2 face icons, chapter titles and ranks are atlases
+        stepped by these), 8..11 are a colour multiplier. The others stay at their rest values in the S2 UI.
+        """
+        out: dict = {}
+        for e in self.anms.get(anm_name, {}).get("entries", []):
+            if e["format"] != 4 or not e["target"]:
+                continue
+            v = [(_sample(cv, frame) or [0.0])[0] for cv in e["curves"]]
+            if len(v) >= 12:
+                out[e["target"][0]] = (v[0], v[1], tuple(v[8:12]))
+        return out
+
     def camera_state(self, anm_name: str, frame: float = 0) -> dict | None:
         for e in self.anms.get(anm_name, {}).get("entries", []):
             if e["format"] == 2:
@@ -212,6 +293,7 @@ class Tri:
     color: tuple
     additive: bool
     label: str
+    vcols: list | None = None  # per-vertex RGBA (0-255) when they differ: interpolated across the triangle
 
 
 def _project(p: np.ndarray, cam: dict | None, size) -> tuple[float, float, float]:
@@ -229,7 +311,9 @@ def _project(p: np.ndarray, cam: dict | None, size) -> tuple[float, float, float
 
 
 def collect_clump(scene: Scene, clump_name: str, root: np.ndarray, opacity: float = 1.0,
-                  cam: dict | None = None, size=SCREEN, order: int = 0, overrides: dict | None = None) -> list[Tri]:
+                  cam: dict | None = None, size=SCREEN, order: int = 0, overrides: dict | None = None,
+                  mat_anim: dict | None = None, only_models: set | None = None,
+                  bone_opacity: dict | None = None, model_opacity: dict | None = None) -> list[Tri]:
     clump = scene.clumps.get(clump_name)
     if clump is None:
         return []
@@ -240,13 +324,19 @@ def collect_clump(scene: Scene, clump_name: str, root: np.ndarray, opacity: floa
         model_refs += [m for m in g if m and m not in model_refs]
     for k, mref in enumerate(model_refs):
         model = scene.models.get((mref[1], mref[2]))
-        if model is None:
+        if model is None or (only_models is not None and mref[2] not in only_models):
             continue
         world = mats[model.coord_index] if 0 <= model.coord_index < len(mats) else root
+        bone = clump.coords[model.coord_index] if 0 <= model.coord_index < len(clump.coords) else None
+        m_op = opacity * ((bone_opacity or {}).get(bone[2], 1.0) if bone else 1.0)
+        m_op *= (model_opacity or {}).get(mref[2], 1.0)
         mat = scene.materials.get((model.materials[0][1], model.materials[0][2])) if model.materials and model.materials[0] else None
         tex = None
         if mat and mat.textures and mat.textures[0]:
             tex = scene.textures.get(mat.textures[0][1])
+        du, dv, tint = 0.0, 0.0, (1.0, 1.0, 1.0, 1.0)
+        if mat_anim and mat and mat.name in mat_anim:  # material anm state (UV offset, colour) at a frame
+            du, dv, tint = mat_anim[mat.name]
         for _g, meshes in model.groups:
             for mesh in meshes:
                 pts = [world @ np.array([*p, 1.0]) for p in mesh.positions]
@@ -256,12 +346,13 @@ def collect_clump(scene: Scene, clump_name: str, root: np.ndarray, opacity: floa
                 for a, b, c in mesh.triangles:
                     if max(a, b, c) >= len(scr):
                         continue
-                    col = tuple(int(sum(ch) / 3) for ch in zip(mesh.colors[a], mesh.colors[b], mesh.colors[c]))
-                    col = (*col[:3], int(col[3] * opacity))
+                    vc = [(*(int(v * t) for v, t in zip(mesh.colors[i][:3], tint[:3])), int(mesh.colors[i][3] * m_op * tint[3]))
+                          for i in (a, b, c)]
+                    col = tuple(int(sum(ch) / 3) for ch in zip(*vc))
                     z = (scr[a][2] + scr[b][2] + scr[c][2]) / 3 - mesh.z_offset * 1e-3
                     tris.append(Tri(z, order + k, [scr[a][:2], scr[b][:2], scr[c][:2]],
-                                    [mesh.uvs[a], mesh.uvs[b], mesh.uvs[c]], tex, col, additive,
-                                    f"{clump_name}/{model.name}"))
+                                    [(mesh.uvs[i][0] + du, mesh.uvs[i][1] + dv) for i in (a, b, c)], tex, col, additive,
+                                    f"{clump_name}/{model.name}", vc if len(set(vc)) > 1 else None))
     return tris
 
 
@@ -305,6 +396,20 @@ def _draw_group(canvas: Image.Image, group: list[Tri]) -> None:
         canvas.alpha_composite(layer)
 
 
+def _gouraud(layer: Image.Image, t: "Tri", x0: int, y0: int, w: int, h: int) -> Image.Image:
+    """Multiply a triangle's layer by its vertex colours interpolated per pixel (barycentric)."""
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    (ax, ay), (bx, by), (qx, qy) = [(x - x0, y - y0) for x, y in t.screen]
+    den = (by - qy) * (ax - qx) + (qx - bx) * (ay - qy)
+    if abs(den) < 1e-9:
+        return layer
+    w0 = ((by - qy) * (xs - qx) + (qx - bx) * (ys - qy)) / den
+    w1 = ((qy - ay) * (xs - qx) + (ax - qx) * (ys - qy)) / den
+    vc = np.array(t.vcols, np.float32) / 255
+    mul = np.clip(w0[..., None] * vc[0] + w1[..., None] * vc[1] + (1 - w0 - w1)[..., None] * vc[2], 0, 1)
+    return Image.fromarray((np.asarray(layer).astype(np.float32) * mul).astype(np.uint8), "RGBA")
+
+
 def _draw_tri(canvas: Image.Image, t: Tri, paste: bool = False) -> None:
     xs = [p[0] for p in t.screen]
     ys = [p[1] for p in t.screen]
@@ -314,7 +419,9 @@ def _draw_tri(canvas: Image.Image, t: Tri, paste: bool = False) -> None:
         return
     w, h = x1 - x0, y1 - y0
     if t.tex is None:
-        layer = Image.new("RGBA", (w, h), t.color)
+        layer = Image.new("RGBA", (w, h), (255, 255, 255, 255) if t.vcols else t.color)
+        if t.vcols:
+            layer = _gouraud(layer, t, x0, y0, w, h)
     else:
         tw, th = t.tex.size
         src = [(u * tw, v * th) for u, v in t.uv]
@@ -323,7 +430,9 @@ def _draw_tri(canvas: Image.Image, t: Tri, paste: bool = False) -> None:
         if m is None:
             return
         layer = t.tex.transform((w, h), Image.AFFINE, m, resample=Image.BILINEAR)
-        if t.color != (255, 255, 255, 255):
+        if t.vcols:  # Gouraud: vertex colours vary (gradient bars, tinted plates)
+            layer = _gouraud(layer, t, x0, y0, w, h)
+        elif t.color != (255, 255, 255, 255):
             r, g, b, a = layer.split()
             cr, cg, cb, ca = t.color
             layer = Image.merge("RGBA", (r.point(lambda v: v * cr // 255), g.point(lambda v: v * cg // 255),

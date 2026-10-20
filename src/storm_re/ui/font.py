@@ -11,6 +11,7 @@ Layout from NSUNS1 nuccChunkFont::Parse (0x509370), big-endian:
 from __future__ import annotations
 
 import io
+import math
 import struct
 from dataclasses import dataclass
 
@@ -104,4 +105,36 @@ class BitmapFont:
                                        b.point(lambda v: v * cb // 255), a.point(lambda v: v * ca // 255)))
         if scale != 1.0:
             img = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))), Image.LANCZOS)
+        return img
+
+    def render_bilinear(self, s: str, color=(255, 255, 255, 255), scale: float = 1.0,
+                        advance: float | None = None, tracking: float = 1.0) -> Image.Image:
+        """render() with the GPU's sampling: the same box and glyph placement, but each glyph quad is drawn
+        from the atlas with plain bilinear filtering instead of an area-filtered downscale of the whole
+        string, so small text stays as crisp as in the game."""
+        w1, h1 = self.measure(s, 1.0, advance, tracking)
+        bw, bh = max(1, int(w1)), max(1, int(h1) + 4)
+        ow, oh = (max(1, int(bw * scale)), max(1, int(bh * scale))) if scale != 1.0 else (bw, bh)
+        kx, ky = ow / bw, oh / bh
+        img = Image.new("RGBA", (ow, oh), (0, 0, 0, 0))
+        y = 0
+        for ln in s.split("\n"):
+            x = 0.0
+            for c in ln:
+                g = self._g(c)
+                pad = (advance - g.adv) / 2 if advance else 0.0
+                if g.w and g.h:
+                    dx, dy = max(0, int(round(x + pad + g.bx))) * kx, int(round(y + self.ascent - g.by)) * ky
+                    x0, y0 = int(math.floor(dx)), int(math.floor(dy))
+                    qw, qh = int(math.ceil(g.w * kx + dx - x0)) + 1, int(math.ceil(g.h * ky + dy - y0)) + 1
+                    cell = self.atlas.crop((g.x - 1, g.y - 1, g.x + g.w + 1, g.y + g.h + 1))
+                    m = (1 / kx, 0, (x0 - dx) / kx + 1, 0, 1 / ky, (y0 - dy) / ky + 1)
+                    img.alpha_composite(cell.transform((qw, qh), Image.AFFINE, m, resample=Image.BILINEAR), (x0, y0))
+                x += advance or g.adv * tracking
+            y += self.cell
+        if color != (255, 255, 255, 255):
+            r, g_, b, a = img.split()
+            cr, cg, cb, ca = color
+            img = Image.merge("RGBA", (r.point(lambda v: v * cr // 255), g_.point(lambda v: v * cg // 255),
+                                       b.point(lambda v: v * cb // 255), a.point(lambda v: v * ca // 255)))
         return img

@@ -9,7 +9,10 @@ Spec (JSON):
     {"image": "/abs/or/rel.png", "at": [x, y]},
     {"file": "data/ui/duel/duel_cmn00.xfbin", "clump": "duel_pauseplate00",
      "at": [640, 300], "scale": 1.0, "opacity": 1.0, "rot": 0,
-     "attach": {"anm": "duel_base", "dummy": "dummy_base_time00", "frame": 0}},
+     "attach": {"anm": "duel_base", "dummy": "dummy_base_time00", "frame": 0},
+     "anm": "adv_face", "frame": 3,                  # material anm (UV/colour) at a frame: atlas icons
+     "size": [w, h],                                 # 9-slice a part-per-bone frame clump
+     "model_opacity": {"model": 0.3}},               # per-model opacity (measured fudge, document why)
     {"file": "...xfbin", "layout": "duel_base", "frame": 0, "map": {"dummy_x": "clump_y"}},
     {"file": "...xbattle_startmenu.xfbin", "sprite": "xbattle_strmenu_win01",
      "at": [640, 360], "scale": 1, "anm": "xbattle_strmenu_ar00", "frame": 0,
@@ -229,6 +232,13 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
         sp = spr.parse_sprite(A.chunk(f, "nuccChunkSprite", L["sprite"]))
         if L.get("size"):
             sp = spr.nine_slice(sp, *L["size"])
+        if L.get("part_scale"):  # {part: [sx, sy, pivot x, pivot y]}: the game scaling one part (ccUiKeyHelpNS2 bar)
+            verts = list(sp.verts)
+            for k, (psx, psy, px, py) in L["part_scale"].items():
+                for vi in set(sp.parts[int(k)].verts):
+                    x, y = verts[vi]
+                    verts[vi] = (px + (x - px) * psx, py + (y - py) * psy)
+            sp = spr.Sprite(sp.name, sp.center, sp.parts, verts, sp.textures)
         state = {}
         if L.get("anm"):
             anm = spr.parse_sprite_anm(A.chunk(f, "nuccChunkSpriteAnm", L["anm"]))
@@ -251,9 +261,40 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
             canvas.alpha_composite(tmp.resize((int(tmp.width * s), int(tmp.height * s)))
                                    .crop((0, 0, *size)))
         info.update(kind="sprite", parts=placed, bounds=list(sp.bounds()))
+    elif "anm_object" in L:  # an anm instance: the clump models it references, posed and tinted at a frame
+        f = L["file"]
+        sc = A.scene(f)
+        if L.get("with"):
+            key = "|".join([f, *L["with"]])
+            if key not in A._scenes:
+                A._scenes[key] = Scene().add(A.chunks(f))
+                for g in L["with"]:
+                    A._scenes[key].add(A.chunks(g))
+            sc = A._scenes[key]
+        scale = float(L.get("scale", 1.0))
+        root = trs(at, euler_matrix(0, 0, float(L.get("rot", 0))), (scale, scale, scale))
+        # a list draws several anm instances of one clump in a single depth sort (xcmn_index + xcmn_index_exp:
+        # the subtitle band lies behind the sun, which separate layers would cover)
+        names = L["anm_object"] if isinstance(L["anm_object"], list) else [L["anm_object"]]
+        tris = []
+        for j, an in enumerate(names):
+            mat = sc.material_state(an, fr)
+            for k, (cname, models, loc, bop) in enumerate(sc.anm_object(an, fr)):
+                tris += render3d.collect_clump(sc, cname, root, opacity=float(L.get("opacity", 1.0)), size=size,
+                                               order=(j * 10 + k) * 100, overrides=loc, mat_anim=mat, only_models=models,
+                                               bone_opacity=bop, model_opacity=L.get("model_opacity"))
+        canvas = render3d.draw(tris, size)
+        info.update(kind="anm_object", triangles=len(tris))
     elif "clump" in L or "layout" in L:
         f = L["file"]
         sc = A.scene(f)
+        if L.get("with"):  # anms in one xfbin that drive clumps from others (S2 hkg_bg_obj -> adv_cmn)
+            key = "|".join([f, *L["with"]])
+            if key not in A._scenes:
+                A._scenes[key] = Scene().add(A.chunks(f))
+                for g in L["with"]:
+                    A._scenes[key].add(A.chunks(g))
+            sc = A._scenes[key]
         tris = []
         cam = None
         if L.get("camera") == "perspective":
@@ -286,9 +327,13 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
                     raise ValueError(f"dummy {at_['dummy']!r} not in anm {at_['anm']}: {', '.join(dm)}")
                 root, dop = dm[at_["dummy"]]
                 op *= dop
-            over = nine_slice_bones(sc, L["clump"], *L["size"]) if L.get("size") else None
+            over = sc.bone_locals(L["anm"], fr) if L.get("anm") else {}
+            if L.get("size"):
+                over.update(nine_slice_bones(sc, L["clump"], *L["size"]))
+            over = over or None
+            mat = sc.material_state(L["anm"], fr) if L.get("anm") else None
             tris = render3d.collect_clump(sc, L["clump"], offset @ root, opacity=op, cam=cam, size=size,
-                                          overrides=over)
+                                          overrides=over, mat_anim=mat, model_opacity=L.get("model_opacity"))
             if not tris and L["clump"] not in sc.clumps:
                 raise ValueError(f"clump {L['clump']!r} not in {f}; have: {', '.join(sc.clumps)}")
             info.update(kind="clump")
@@ -304,11 +349,18 @@ def render_layer(L: dict, A: Assets, size, frame: float, lang: str, game: str, t
         gf = L.get("game_font")
         if gf:
             bf = A.font(gf)
-            im = bf.render(txt, _color(L.get("color")), float(L.get("scale", 1.0)) * sy,
-                           advance=L.get("advance"), tracking=float(L.get("tracking", 1.0)))
             ax, ay = L.get("anchor", "mm")[:2]
-            x = at[0] * sx - {"l": 0, "m": im.width / 2, "r": im.width}[ax]
-            y = at[1] * sy - {"t": 0, "m": im.height / 2, "b": im.height, "a": 0, "s": im.height}[ay]
+            sc_ = float(L.get("scale", 1.0)) * sy
+            if L.get("filter") == "bilinear":  # GPU-like glyph sampling (no area filter); same box as render()
+                im = bf.render_bilinear(txt, _color(L.get("color")), sc_, advance=L.get("advance"),
+                                        tracking=float(L.get("tracking", 1.0)))
+                x = at[0] * sx - {"l": 0, "m": im.width / 2, "r": im.width}[ax]
+                y = at[1] * sy - {"t": 0, "m": im.height / 2, "b": im.height, "a": 0, "s": im.height}[ay]
+            else:
+                im = bf.render(txt, _color(L.get("color")), sc_,
+                               advance=L.get("advance"), tracking=float(L.get("tracking", 1.0)))
+                x = at[0] * sx - {"l": 0, "m": im.width / 2, "r": im.width}[ax]
+                y = at[1] * sy - {"t": 0, "m": im.height / 2, "b": im.height, "a": 0, "s": im.height}[ay]
             if L.get("shadow"):
                 sh = im.copy()
                 sh.putalpha(sh.getchannel("A").point(lambda v: v * 3 // 4))

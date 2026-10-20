@@ -52,6 +52,12 @@ def draw_sprite(canvas: Image.Image, spr: Sprite, textures: dict, at=(0.0, 0.0),
         if a < 1:
             al = crop.getchannel("A").point(lambda x, a=a: int(x * a))
             crop.putalpha(al)
+        rgb = part.argb & 0xFFFFFF
+        if rgb != 0xFFFFFF:  # the part colour multiplies the texture (xcmn_button_bar: 0xB4000000 = black)
+            cr, cg, cb = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF
+            r_, g_, b_, a_ = crop.split()
+            crop = Image.merge("RGBA", (r_.point(lambda v: v * cr // 255), g_.point(lambda v: v * cg // 255),
+                                        b_.point(lambda v: v * cb // 255), a_))
         ox, oy = st.get("offset", (0.0, 0.0))
         sx, sy = st.get("scale", (1.0, 1.0))
         sgn = -1 if y_up else 1

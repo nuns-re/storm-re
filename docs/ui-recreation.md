@@ -87,6 +87,48 @@ orthographically (`camera: "perspective"` is available).
   the backdrop is the frame under a grey veil (×0.46 + 108) with the 3D scene
   blurred (the HUD is not; the recipe does not blur).
 
+- **S2 menus are anm instances.** `ccUi*` objects load "file + anm name": the anm poses a
+  subset of a shared clump's models (xcmn_index_exp = one model of xcmn_index). Compose with
+  `{"file", "anm_object": name | [names], "frame", "at", "scale", "rot", "with": [extra xfbins]}`
+  (a list draws several anms of one clump in a single depth sort: xcmn_index + xcmn_index_exp keep the
+  help band behind the sun); material entries (anm format 4, curves 0/1 = UV offset, 8..11 = colour) step
+  atlases such as `adv_face` (face icon = anm frame) and `hkg_chapter` (chapter title = frame). Clump layers
+  also take `"anm"` + `"frame"` for bone poses and material state.
+- **anm bones are coord chunks, not display names.** Two coords can share a display name (xcmn_index:
+  the sun ring hed02 and the flash hed07 are both "xcmn_indexhed02"); keying by name drew the ring at the
+  flash's opacity 0. The anm `parents` table can also re-parent bones (the ring hangs under the sun disc);
+  `anm_object` folds those links into the child's local matrix.
+- **anm quaternions are 3ds Max quaternions** and turn the other way: `entry_state` conjugates them
+  (kibaku_fuda: rest euler z −90.26°, anm key z +0.7087 / w 0.7055). Recipe `rot` values tuned on the old
+  sign flip by 180° (xcmn_arrow_a/b).
+- **Sprite part colours multiply the texture** (`xcmn_button_bar` parts are 0xB4000000: black at 70 %).
+  `"part_scale": {part: [sx, sy, px, py]}` scales one part about a pivot, as `ccUiKeyHelpNS2` stretches its
+  bar's gradient part.
+- **Text `"filter": "bilinear"`** samples each glyph quad from the atlas with plain bilinear filtering
+  (the GPU path) instead of an area-filtered downscale of the whole string; same box and placement.
+- **Retry Main Battle** (Hokage's Room → "Challenge Main Battle Again", `ccSceneMissionSelect` →
+  `ccMenuMissionSelect`): recipe `docs/ui-recipes/s2_main_battle_retry.py MODE [chapter] [row]` with
+  modes `chapters`, `battles`, `confirm`, `details`. Battle table 0x1407FD1B0 (49 × {MISSION_SLCT_nn,
+  BATTLE_MAIN_nnn, number, chapter, boss}); battleParam in `data/rpg/rpgCommonParam.xfbin` (record 0x178:
+  stage +0x18, ryo/SP +0x1c/+0x20, items +0x24/+0x2c with counts +0x44/+0x48, pc +0x9c/+0xa4, enemy
+  +0xfc/+0x104, supports +0xdc/+0x13c, battle conditions +0x50..0x60, bonus +0x68..0x78); condition texts
+  from `duelSettingParam` (id → `battlecondition_NNN`, own "\\n" breaks, `<color rrggbbaa>` spans drawn as
+  separate runs); item names from ItemInfo (id → `c_adv_NNN` title), item icons from table 0x14098A010
+  (`docs/ui-recipes/data/s2_item_icons.json`); face cell from table 0x14084CAA0.
+  Traced: list rows (`ccUiMissionBattleSelect` FUN_1404f355c / FUN_1404f3bc4: bonus stars at dmy_hkg_star
+  +16 / +8,+24, lit when cleared; adv_new at dmy_new; boss star), background panels attached with the
+  dummy's whole matrix (`hkg_bgp_base` "matrix" mode), the scroll bar (cmn sprites scrollbar00/01, length
+  380), key help (`ccUiKeyHelpNS2::Ctrl` 0x1404E4E98: X0/Y0 1280/644, items leftwards from X0 − 100, bar
+  `xcmn_button_bar` gradient × total/300, minimum 470), the help line's plate `xcmn_scrollhelp00`
+  (`ccUiScrollFontNS2`), the details window (`FUN_1404f1440`: `adv_mark_lead` at the player plate's
+  dmy_pc_icon, `hkg_bns_cond` rows at dmy_cond_txt − 70; no dimming; the list's conditions window stays
+  drawn underneath). Measured: text scales and 1–3 px nudges (`NUDGE` table), crest opacities (0.25 list,
+  0.1 details), scroll knob geometry, loop phases of the live captures (hkg_bg_obj 196, adv_new, kunai).
+  Save-dependent state (NEW marks, cleared bonus stars) is read off the captures for chapter 1 only.
+  Mean |live − recreation| per pixel: chapter select 3.2, battle list 3.4 / 3.2, details 2.7, prompt 2.7
+  (from 11–21). Residual: glyph antialiasing, the emblem's additive-glow overlap, animated petals.
+  Live captures stay outside the repo (`~/storm-ui/s2/main_battle_retry/`).
+
 ## Storm 3 specifics
 
 - Pause = `ccUiAppSelectWindow` over `data/ui/duel/duel_cmn00.xfbin` with the window

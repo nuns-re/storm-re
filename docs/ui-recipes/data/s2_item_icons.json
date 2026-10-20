@@ -1,0 +1,3280 @@
+{
+"source": "NSUNS2.exe ccItemIconInfoGet table 0x14098A010 (655 x {id, xfbin, sprite, pattern})",
+"icons": {
+"BATTLE_ITEM00": [
+"data/ui/duel/item00.xfbin",
+"item00",
+0
+],
+"BATTLE_ITEM01": [
+"data/ui/duel/item00.xfbin",
+"item00",
+62
+],
+"BATTLE_ITEM02": [
+"data/ui/duel/item00.xfbin",
+"item00",
+1
+],
+"BATTLE_ITEM03": [
+"data/ui/duel/item00.xfbin",
+"item00",
+63
+],
+"BATTLE_ITEM04": [
+"data/ui/duel/item00.xfbin",
+"item00",
+2
+],
+"BATTLE_ITEM05": [
+"data/ui/duel/item00.xfbin",
+"item00",
+64
+],
+"BATTLE_ITEM06": [
+"data/ui/duel/item00.xfbin",
+"item00",
+4
+],
+"BATTLE_ITEM07": [
+"data/ui/duel/item00.xfbin",
+"item00",
+65
+],
+"BATTLE_ITEM08": [
+"data/ui/duel/item00.xfbin",
+"item00",
+5
+],
+"BATTLE_ITEM09": [
+"data/ui/duel/item00.xfbin",
+"item00",
+66
+],
+"BATTLE_ITEM10": [
+"data/ui/duel/item00.xfbin",
+"item00",
+25
+],
+"BATTLE_ITEM11": [
+"data/ui/duel/item00.xfbin",
+"item00",
+67
+],
+"BATTLE_ITEM12": [
+"data/ui/duel/item00.xfbin",
+"item00",
+68
+],
+"BATTLE_ITEM13": [
+"data/ui/duel/item00.xfbin",
+"item00",
+69
+],
+"BATTLE_ITEM14": [
+"data/ui/duel/item00.xfbin",
+"item00",
+6
+],
+"BATTLE_ITEM15": [
+"data/ui/duel/item00.xfbin",
+"item00",
+70
+],
+"BATTLE_ITEM16": [
+"data/ui/duel/item00.xfbin",
+"item00",
+71
+],
+"BATTLE_ITEM17": [
+"data/ui/duel/item00.xfbin",
+"item00",
+72
+],
+"BATTLE_ITEM18": [
+"data/ui/duel/item00.xfbin",
+"item00",
+7
+],
+"BATTLE_ITEM19": [
+"data/ui/duel/item00.xfbin",
+"item00",
+73
+],
+"BATTLE_ITEM20": [
+"data/ui/duel/item00.xfbin",
+"item00",
+74
+],
+"BATTLE_ITEM21": [
+"data/ui/duel/item00.xfbin",
+"item00",
+75
+],
+"BATTLE_ITEM22": [
+"data/ui/duel/item00.xfbin",
+"item00",
+8
+],
+"BATTLE_ITEM23": [
+"data/ui/duel/item00.xfbin",
+"item00",
+76
+],
+"BATTLE_ITEM24": [
+"data/ui/duel/item00.xfbin",
+"item00",
+77
+],
+"BATTLE_ITEM25": [
+"data/ui/duel/item00.xfbin",
+"item00",
+78
+],
+"BATTLE_ITEM26": [
+"data/ui/duel/item00.xfbin",
+"item00",
+9
+],
+"BATTLE_ITEM27": [
+"data/ui/duel/item00.xfbin",
+"item00",
+81
+],
+"BATTLE_ITEM28": [
+"data/ui/duel/item00.xfbin",
+"item00",
+82
+],
+"BATTLE_ITEM29": [
+"data/ui/duel/item00.xfbin",
+"item00",
+83
+],
+"BATTLE_ITEM30": [
+"data/ui/duel/item00.xfbin",
+"item00",
+10
+],
+"BATTLE_ITEM31": [
+"data/ui/duel/item00.xfbin",
+"item00",
+84
+],
+"BATTLE_ITEM32": [
+"data/ui/duel/item00.xfbin",
+"item00",
+11
+],
+"BATTLE_ITEM33": [
+"data/ui/duel/item00.xfbin",
+"item00",
+85
+],
+"BATTLE_ITEM34": [
+"data/ui/duel/item00.xfbin",
+"item00",
+12
+],
+"BATTLE_ITEM35": [
+"data/ui/duel/item00.xfbin",
+"item00",
+86
+],
+"BATTLE_ITEM36": [
+"data/ui/duel/item00.xfbin",
+"item00",
+87
+],
+"BATTLE_ITEM37": [
+"data/ui/duel/item00.xfbin",
+"item00",
+13
+],
+"BATTLE_ITEM38": [
+"data/ui/duel/item00.xfbin",
+"item00",
+88
+],
+"BATTLE_ITEM39": [
+"data/ui/duel/item00.xfbin",
+"item00",
+89
+],
+"BATTLE_ITEM40": [
+"data/ui/duel/item00.xfbin",
+"item00",
+14
+],
+"BATTLE_ITEM41": [
+"data/ui/duel/item00.xfbin",
+"item00",
+90
+],
+"BATTLE_ITEM42": [
+"data/ui/duel/item00.xfbin",
+"item00",
+91
+],
+"BATTLE_ITEM43": [
+"data/ui/duel/item00.xfbin",
+"item00",
+15
+],
+"BATTLE_ITEM44": [
+"data/ui/duel/item00.xfbin",
+"item00",
+92
+],
+"BATTLE_ITEM45": [
+"data/ui/duel/item00.xfbin",
+"item00",
+93
+],
+"BATTLE_ITEM46": [
+"data/ui/duel/item00.xfbin",
+"item00",
+28
+],
+"BATTLE_ITEM47": [
+"data/ui/duel/item00.xfbin",
+"item00",
+94
+],
+"BATTLE_ITEM48": [
+"data/ui/duel/item00.xfbin",
+"item00",
+95
+],
+"BATTLE_ITEM49": [
+"data/ui/duel/item00.xfbin",
+"item00",
+16
+],
+"BATTLE_ITEM50": [
+"data/ui/duel/item00.xfbin",
+"item00",
+29
+],
+"BATTLE_ITEM51": [
+"data/ui/duel/item00.xfbin",
+"item00",
+30
+],
+"BATTLE_ITEM52": [
+"data/ui/duel/item00.xfbin",
+"item00",
+31
+],
+"BATTLE_ITEM53": [
+"data/ui/duel/item00.xfbin",
+"item00",
+32
+],
+"BATTLE_ITEM54": [
+"data/ui/duel/item00.xfbin",
+"item00",
+33
+],
+"BATTLE_ITEM55": [
+"data/ui/duel/item00.xfbin",
+"item00",
+34
+],
+"BATTLE_ITEM56": [
+"data/ui/duel/item00.xfbin",
+"item00",
+35
+],
+"BATTLE_ITEM57": [
+"data/ui/duel/item00.xfbin",
+"item00",
+36
+],
+"BATTLE_ITEM58": [
+"data/ui/duel/item00.xfbin",
+"item00",
+17
+],
+"BATTLE_ITEM59": [
+"data/ui/duel/item00.xfbin",
+"item00",
+18
+],
+"BATTLE_ITEM60": [
+"data/ui/duel/item00.xfbin",
+"item00",
+37
+],
+"BATTLE_ITEM61": [
+"data/ui/duel/item00.xfbin",
+"item00",
+19
+],
+"BATTLE_ITEM62": [
+"data/ui/duel/item00.xfbin",
+"item00",
+38
+],
+"BATTLE_ITEM63": [
+"data/ui/duel/item00.xfbin",
+"item00",
+20
+],
+"BATTLE_ITEM64": [
+"data/ui/duel/item00.xfbin",
+"item00",
+21
+],
+"BATTLE_ITEM65": [
+"data/ui/duel/item00.xfbin",
+"item00",
+22
+],
+"BATTLE_ITEM66": [
+"data/ui/duel/item00.xfbin",
+"item00",
+39
+],
+"BATTLE_ITEM67": [
+"data/ui/duel/item00.xfbin",
+"item00",
+40
+],
+"BATTLE_ITEM68": [
+"data/ui/duel/item00.xfbin",
+"item00",
+41
+],
+"BATTLE_ITEM69": [
+"data/ui/duel/item00.xfbin",
+"item00",
+23
+],
+"BATTLE_ITEM70": [
+"data/ui/duel/item00.xfbin",
+"item00",
+42
+],
+"BATTLE_ITEM71": [
+"data/ui/duel/item00.xfbin",
+"item00",
+43
+],
+"BATTLE_ITEM72": [
+"data/ui/duel/item00.xfbin",
+"item00",
+44
+],
+"BATTLE_ITEM73": [
+"data/ui/duel/item00.xfbin",
+"item00",
+45
+],
+"BATTLE_ITEM74": [
+"data/ui/duel/item00.xfbin",
+"item00",
+46
+],
+"BATTLE_ITEM75": [
+"data/ui/duel/item00.xfbin",
+"item00",
+47
+],
+"BATTLE_ITEM76": [
+"data/ui/duel/item00.xfbin",
+"item00",
+24
+],
+"BATTLE_ITEM77": [
+"data/ui/duel/item00.xfbin",
+"item00",
+48
+],
+"BATTLE_ITEM78": [
+"data/ui/duel/item00.xfbin",
+"item00",
+49
+],
+"BATTLE_ITEM79": [
+"data/ui/duel/item00.xfbin",
+"item00",
+50
+],
+"BATTLE_ITEM80": [
+"data/ui/duel/item00.xfbin",
+"item00",
+51
+],
+"BATTLE_ITEM81": [
+"data/ui/duel/item00.xfbin",
+"item00",
+52
+],
+"BATTLE_ITEM82": [
+"data/ui/duel/item00.xfbin",
+"item00",
+53
+],
+"BATTLE_ITEM83": [
+"data/ui/duel/item00.xfbin",
+"item00",
+54
+],
+"BATTLE_ITEM84": [
+"data/ui/duel/item00.xfbin",
+"item00",
+55
+],
+"BATTLE_ITEM85": [
+"data/ui/duel/item00.xfbin",
+"item00",
+56
+],
+"BATTLE_ITEM86": [
+"data/ui/duel/item00.xfbin",
+"item00",
+57
+],
+"BATTLE_ITEM87": [
+"data/ui/duel/item00.xfbin",
+"item00",
+58
+],
+"BATTLE_ITEM88": [
+"data/ui/duel/item00.xfbin",
+"item00",
+59
+],
+"BATTLE_ITEM89": [
+"data/ui/duel/item00.xfbin",
+"item00",
+60
+],
+"BATTLE_ITEM90": [
+"data/ui/duel/item00.xfbin",
+"item00",
+61
+],
+"BATTLE_ITEM91": [
+"data/ui/duel/item00.xfbin",
+"item00",
+96
+],
+"EVENT_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"SOZAI_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM32": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM33": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM34": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM35": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM36": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM37": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM38": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM39": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM40": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM41": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM42": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM43": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM44": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM45": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM46": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM47": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM48": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM49": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM50": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM51": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM52": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM53": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM54": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM55": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM56": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM57": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM58": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM59": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM60": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM61": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM62": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM63": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM64": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM65": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM66": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM67": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM68": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"SOZAI_ITEM69": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+6
+],
+"TREASURE_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"TREASURE_ITEM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+19
+],
+"BIRD_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+7
+],
+"BIRD_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+7
+],
+"BIRD_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+7
+],
+"BIRD_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+7
+],
+"BIRD_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+7
+],
+"BIRDFOOD_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"BIRDFOOD_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+8
+],
+"EVENT_ITEM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM32": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM33": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM34": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM35": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM36": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM37": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM38": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM39": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM40": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM41": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM42": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM43": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"EVENT_ITEM44": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MOVE_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+10
+],
+"RECOVER_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+9
+],
+"RECOVER_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+9
+],
+"RECOVER_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+9
+],
+"RECOVER_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+9
+],
+"LUNCHBOX_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+0
+],
+"LUNCHBOX_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+0
+],
+"LUNCHBOX_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+0
+],
+"LUNCHBOX_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+0
+],
+"LUNCHBOX_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+0
+],
+"LUNCHBOX_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+0
+],
+"LUNCHBOX_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+1
+],
+"LUNCHBOX_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+1
+],
+"LUNCHBOX_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+1
+],
+"LUNCHBOX_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+1
+],
+"LUNCHBOX_ITEM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+1
+],
+"LUNCHBOX_ITEM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+1
+],
+"LUNCHBOX_ITEM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+2
+],
+"LUNCHBOX_ITEM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+2
+],
+"LUNCHBOX_ITEM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+2
+],
+"LUNCHBOX_ITEM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+2
+],
+"LUNCHBOX_ITEM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+2
+],
+"LUNCHBOX_ITEM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+2
+],
+"LUNCHBOX_ITEM18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+3
+],
+"LUNCHBOX_ITEM19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+3
+],
+"LUNCHBOX_ITEM20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+3
+],
+"LUNCHBOX_ITEM21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+3
+],
+"LUNCHBOX_ITEM22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+3
+],
+"LUNCHBOX_ITEM23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+3
+],
+"LUNCHBOX_ITEM24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+4
+],
+"LUNCHBOX_ITEM25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+4
+],
+"LUNCHBOX_ITEM26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+4
+],
+"LUNCHBOX_ITEM27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+4
+],
+"LUNCHBOX_ITEM28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+4
+],
+"LUNCHBOX_ITEM29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+4
+],
+"FOOD_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+5
+],
+"FOOD_ITEM32": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"FOOD_ITEM33": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"FOOD_ITEM34": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"FOOD_ITEM35": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"FOOD_ITEM36": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GIFT_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+13
+],
+"GIFT_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+13
+],
+"GIFT_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+13
+],
+"GIFT_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+13
+],
+"GIFT_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+13
+],
+"GIFT_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+13
+],
+"COLLECT_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM32": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM33": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM34": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM35": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM36": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM37": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM38": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM39": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM40": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM41": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM42": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM43": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"COLLECT_ITEM44": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"COLLECT_ITEM45": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"COLLECT_ITEM46": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"COLLECT_ITEM47": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"CARDPACK_ITEM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+17
+],
+"CARDPACK_ITEM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+17
+],
+"CARDPACK_ITEM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+17
+],
+"CARDPACK_ITEM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+17
+],
+"CARDPACK_ITEM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+17
+],
+"COLLECT_BGM00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM32": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM33": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM34": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM35": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM36": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM37": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM38": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM39": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM40": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM41": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM42": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM43": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM44": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM45": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM46": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM47": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM48": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM49": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM50": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM51": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM52": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM53": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM54": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM55": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM56": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM57": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM58": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM59": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM60": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM61": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM62": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM63": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM64": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM65": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM66": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM67": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM68": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM69": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM70": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM71": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM72": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_BGM73": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+15
+],
+"COLLECT_ITEM48": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+12
+],
+"GEKITOU_00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_32": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_33": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_34": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_35": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_36": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_37": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_38": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_39": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_40": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_41": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_42": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_43": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_44": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_45": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_46": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_47": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_48": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_49": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"GEKITOU_50": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"MONOGATARI_14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_000": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_001": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_002": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_003": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_004": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_005": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_006": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_007": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_008": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_009": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_010": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_011": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_012": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_013": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_014": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_015": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_016": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_017": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_018": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_019": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_020": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_021": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_022": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_023": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_024": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_025": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_026": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_027": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_028": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_029": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_030": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_031": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_032": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_033": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_034": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_035": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_036": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_037": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_038": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_039": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_040": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_041": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_042": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_043": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_044": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_045": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_046": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_047": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_048": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_049": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_050": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_051": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_052": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_053": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_054": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_055": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_056": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_057": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_058": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_059": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_060": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_061": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_062": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_063": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_064": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_065": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_066": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_067": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_068": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_069": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_070": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_071": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_072": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_073": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_074": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_075": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_076": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_077": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_078": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_079": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_080": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_081": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_082": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_083": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_084": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_085": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_086": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_087": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_088": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_089": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_090": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_091": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_092": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_093": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_094": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_095": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_096": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_097": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_098": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_099": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_100": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_101": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_102": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_103": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_104": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_105": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_106": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"DEMOITEM_107": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"IA_MOVIE_00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_01": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_02": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_03": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_04": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_05": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_06": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_07": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_08": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_09": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_10": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_11": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_12": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_13": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_14": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_15": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_16": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_17": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_18": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_19": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_20": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_21": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_22": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_23": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_24": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_25": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_26": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_27": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_28": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_29": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_30": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"IA_MOVIE_31": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+18
+],
+"EVENT_ITEM45": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+],
+"RAMEN_00": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"item00",
+16
+],
+"EVENT_ITEM46": [
+"data/ui/adv/cmn/adv_cmn.xfbin",
+"advitem00",
+11
+]
+}
+}

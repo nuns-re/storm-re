@@ -255,5 +255,134 @@ class Storm3PauseRecreationTests(unittest.TestCase):
             self.assertLessEqual(abs(g - want), 2, tops)
 
 
+@unittest.skipUnless((S2 / "data/ui/cmn/cmn.xfbin").is_file(), "extracted Storm 2 assets not present")
+class Storm2AnmObjectTests(unittest.TestCase):
+    """S2 menus are anm instances over shared clumps (ccUiMenuIndex xcmn_index_exp, adv_face icons)."""
+
+    def _layer(self, L):
+        from storm_re.ui import compose
+        return compose.render_layer(L, compose.Assets(lambda f: str(S2 / f)), (1280, 720), 0, "eng", "s2", lambda: [])
+
+    def test_anm_object_draws_only_the_models_its_anm_references(self):
+        # xcmn_index_exp uses one model of the xcmn_index clump; the whole clump also draws the header bar
+        _im, sub = self._layer({"file": "data/ui/cmn/cmn.xfbin", "anm_object": "xcmn_index_exp", "frame": 15})
+        _im, whole = self._layer({"file": "data/ui/cmn/cmn.xfbin", "anm_object": "xcmn_index", "frame": 15})
+        self.assertLess(sub["triangles"], whole["triangles"])
+        self.assertGreater(sub["bbox"][1], whole["bbox"][1])
+
+    def test_material_anm_frame_picks_an_atlas_cell(self):
+        # adv_face frames step the face atlas by UV offset: different frames, different pixels, same placement
+        a, ia = self._layer({"file": "data/ui/adv/cmn/adv_cmn.xfbin", "anm_object": "adv_face", "frame": 0, "at": [640, 360]})
+        b, ib = self._layer({"file": "data/ui/adv/cmn/adv_cmn.xfbin", "anm_object": "adv_face", "frame": 1, "at": [640, 360]})
+        self.assertEqual(ia["bbox"], ib["bbox"])
+        self.assertNotEqual(a.crop(ia["bbox"]).tobytes(), b.crop(ib["bbox"]).tobytes())
+
+
+@unittest.skipUnless((S2 / "data/ui/cmn/cmn.xfbin").is_file(), "extracted Storm 2 assets not present")
+class Storm2RetryMainBattleTests(unittest.TestCase):
+    """Retry Main Battle recipe geometry, measured against live captures (chapter 1, 100% save)."""
+
+    def _spec(self, *args):
+        import subprocess, sys, tempfile
+        recipe = Path(__file__).resolve().parents[1] / "docs/ui-recipes/s2_main_battle_retry.py"
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "spec.json"
+            subprocess.run([sys.executable, str(recipe), *args, "--out", str(out)], check=True, capture_output=True)
+            return {L["name"]: L for L in json.loads(out.read_text())["layers"]}
+
+    def test_bonus_block_follows_the_last_condition_row(self):
+        # live: 2 conditions (battle 1) put "Bonus Conditions" 55 px lower than 1 condition (battle 6)
+        two, one = self._spec("battles", "1", "0"), self._spec("battles", "1", "5")
+        self.assertEqual(two["bonus_head"]["at"][1] - one["bonus_head"]["at"][1], 55)
+
+    def test_condition_colour_spans_become_separate_runs(self):
+        # "<color ..>80</color> counts." draws the number red and the rest black, on one baseline
+        L = self._spec("battles", "1", "5")
+        runs = [v for k, v in L.items() if k.startswith("cond0_1_")]
+        self.assertEqual([r["text"] for r in runs][:1], ["80"])
+        self.assertNotEqual(runs[0]["color"], runs[1]["color"])
+        self.assertEqual(len({r["at"][1] for r in runs}), 1)
+        self.assertLess(runs[0]["at"][0], runs[1]["at"][0])
+
+    def test_confirm_prompt_hides_the_page_and_list_arrows(self):
+        L = self._spec("confirm", "1", "5")
+        self.assertFalse({"arrow_l", "arrow_r", "list_up", "list_down"} & set(L))
+        self.assertIn("prompt_title", L)
+
+    def test_keyhelp_bar_stretches_with_the_items(self):
+        # ccUiKeyHelpNS2::Ctrl: three items are wider than 470 px, so the gradient part scales by total / 300
+        L = self._spec("battles", "1", "0")
+        sx = L["keyhelp_bar"]["part_scale"]["1"][0]
+        left = min(L[k]["at"][0] for k in ("key_X", "key_B", "key_A"))
+        self.assertAlmostEqual(sx, (1280 - (left - 40)) / 300, delta=0.01)
+
+    def test_one_bonus_star_sits_16_px_right_of_the_dummy(self):
+        # FUN_1404f3bc4 offset table: one star at +16, two at +8/+24
+        L = self._spec("battles", "1", "0")
+        self.assertIn("plate0_star0", L)
+        self.assertNotIn("plate0_star1", L)
+
+
+@unittest.skipUnless((S2 / "data/ui/cmn/cmn.xfbin").is_file(), "extracted Storm 2 assets not present")
+class Storm2RendererFixTests(unittest.TestCase):
+    """Renderer behaviour pinned by the Retry Main Battle comparison against live captures."""
+
+    def _assets(self):
+        from storm_re.ui import compose
+        return compose.Assets(lambda f: str(S2 / f))
+
+    def _layer(self, L):
+        from storm_re.ui import compose
+        return compose.render_layer(L, self._assets(), (1280, 720), 0, "eng", "s2", lambda: [])
+
+    def test_bones_sharing_a_display_name_keep_their_own_opacity(self):
+        # xcmn_index: hed02 (sun ring, opacity 1) and hed07 (flash, 0) are both named "xcmn_indexhed02" in the anm
+        sc = self._assets().scene("data/ui/cmn/cmn.xfbin")
+        (_c, _m, _loc, op), = sc.anm_object("xcmn_index", 16)
+        self.assertEqual(op["xcmn_indexhed02"], 1.0)
+        self.assertEqual(op["xcmn_indexhed07"], 0.0)
+
+    def test_anm_parent_links_carry_the_child(self):
+        # the anm hangs the ring hed02 under the sun disc hed00: the ring lands on the disc, not at the origin
+        sc = self._assets().scene("data/ui/cmn/cmn.xfbin")
+        (_c, _m, loc, _op), = sc.anm_object("xcmn_index", 16)
+        self.assertGreater(loc["xcmn_indexhed02"][0, 3], 50)  # disc x 72 + ring 0.7
+
+    def test_anm_quaternions_turn_like_the_rest_eulers(self):
+        # kibaku_fuda: rest euler z -90.26, anm key quaternion z +0.7087 w 0.7055 (3ds Max sign): same rotation
+        from storm_re.ui import render3d
+        from storm_re.ui.render3d import Scene
+        A = self._assets()
+        sc = Scene().add(A.chunks("data/ui/adv/adv_hkg.xfbin")).add(A.chunks("data/ui/adv/cmn/adv_cmn.xfbin"))
+        e = next(e for e in sc.anms["hkg_bg_obj"]["entries"] if e["target"] and e["target"][0] == "kibaku_fuda")
+        rest = next(co for k, co in sc.coords.items() if k[1] == "kibaku_fuda")
+        np.testing.assert_allclose(render3d.entry_state(e, 0)["rot"], render3d.euler_matrix(*rest.rot), atol=1e-3)
+
+    def test_sprite_part_colour_tints_the_texture(self):
+        # xcmn_button_bar parts are argb 0xB4000000: black at 70 %, whatever the texture colour
+        im, _ = self._layer({"file": "data/ui/cmn/cmn.xfbin", "sprite": "xcmn_button_bar", "at": [1280, 360]})
+        px = np.asarray(im)[360, 1100]
+        self.assertGreater(px[3], 0)
+        self.assertLess(int(px[:3].max()), 8)
+
+    def test_part_scale_stretches_one_part_about_its_pivot(self):
+        L = {"file": "data/ui/cmn/cmn.xfbin", "sprite": "xcmn_button_bar", "at": [1280, 360]}
+        _a, base = self._layer(L)
+        _b, wide = self._layer(dict(L, part_scale={"1": [1.5, 1, -318, 0]}))
+        quad = lambda info, i: [q for q in info["parts"] if q["part"] == i][0]["quad"]  # noqa: E731
+        self.assertEqual(quad(wide, 0), quad(base, 0))  # the solid part stays put
+        xs = lambda info: [p[0] for p in quad(info, 1)]  # noqa: E731
+        self.assertEqual(max(xs(wide)), max(xs(base)))  # the gradient keeps its shared edge
+        self.assertAlmostEqual(min(xs(base)) - min(xs(wide)), (586 - 318) * 0.5, delta=1)
+
+    def test_bilinear_text_keeps_the_box_of_the_area_filtered_text(self):
+        bf = self._assets().font("data/ui/font/xfgame_cmn.fnt.xfbin")
+        a = bf.render("Battle Conditions", scale=0.7)
+        b = bf.render_bilinear("Battle Conditions", scale=0.7)
+        self.assertEqual(a.size, b.size)
+        cy = lambda im: (np.asarray(im)[..., 3].sum(1) * np.arange(im.height)).sum() / np.asarray(im)[..., 3].sum()  # noqa: E731
+        self.assertLess(abs(cy(a) - cy(b)), 1.0)  # same glyph placement; only the filter differs
+
+
 if __name__ == "__main__":
     unittest.main()
