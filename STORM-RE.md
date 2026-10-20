@@ -51,6 +51,10 @@ resolve → show / symbolize → state_surface / write_sites → decomp → diff
 | Cache/BSim/index stats | `storm_stat` | `stat` | local |
 | Find extracted CPK files | `storm_asset_find` | `asset_find` | local SQLite |
 | One CPK file + xfbin chunks | `storm_asset_info` | `asset_info` | local file read |
+| Find a UI element (assets+code+text) | `storm_ui_find` | `ui_find` | local + 3 string searches |
+| In-game text by substring/id/crc | `storm_ui_text` | `ui_text` | local file read |
+| Decode UI chunks to JSON | `storm_ui_dump` | `ui_dump` | local file read |
+| Render sheet / items / anm layout / spec | `storm_ui_render` | `ui_render` | local, writes ~/storm-ui |
 
 Asset tools search `~/storm-cpk-extracted/<game>/<cpk dir>/<cpk name>/<entry>`
 (games `storm1 storm2 storm3hd storm3fb stormrev storm4 stormgen`, build aliases
@@ -170,6 +174,20 @@ storm_state_surface ccBattle limit=20
 
 Story scene roots and message lookup are in `RE-REFERENCE.md`; use `resolve`
 before reading a decompile, and `symbolize` before quoting code.
+
+### Recreate a UI element (S1/S2/S3)
+
+```text
+storm_ui_find   game=s1 query="pause menu"      # files, classes, loaders, text
+storm_explain   <class::Draw / Step* from ui_find>   # item list, spacing, colours
+storm_ui_render game=s1 file=<xfbin>             # contact sheet of the pieces
+storm_ui_text   game=s1 query=start_top_16       # labels by id
+storm_ui_render game=s1 spec=<spec.json>         # screen.png + index.html + layout.json
+```
+
+Assets give the pieces; the drawing class gives the layout. Verify against a live
+capture when you can. Formats, Storm 1 sprite registry, live-capture recipe and the
+verified S1 pause recipe: `docs/ui-recreation.md`, `docs/ui-recipes/`.
 
 ## Build aliases
 

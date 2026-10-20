@@ -32,7 +32,10 @@ state_surface/write_sites, then decomp/diff. Use full names
 a replay trace/snap. resolve/show/stat/builds work with Ghidra down; decomp and
 xrefs are cache-first. Use storm_explain for one function and storm_batch for
 several read-only calls. storm_asset_find/storm_asset_info search the decrypted
-CPK files of every game (xfbin chunk lists included). No write/rename tools."""
+CPK files of every game (xfbin chunk lists included). storm_ui_find/text/dump/render
+recreate a game's UI element (s1/s2/s3): find assets + code + text, decode, then render a
+compose spec to PNG/HTML under ~/storm-ui (the only file writes besides storm_export).
+No rename tools."""
 
 
 def _tool(
@@ -224,6 +227,49 @@ TOOLS = [
         ("game", "path"),
     ),
     _tool(
+        "storm_ui_find", "Storm UI Find",
+        "Find a game's UI element (e.g. 'pause menu') for s1/s2/s3: ranked UI xfbins by "
+        "chunk-name hits, code classes, xfbin path strings with the functions that load them, "
+        "and matching in-game text. Run storm_ui_index once per extraction.",
+        {"game": {"type": "string"}, "query": {"type": "string"}, "lang": {"type": "string"},
+         "limit": {"type": "integer"}, "no_code": {"type": "boolean"}},
+        ("game", "query"),
+    ),
+    _tool(
+        "storm_ui_text", "Storm UI Text",
+        "Search in-game text: substring, messageInfo crc, or message id such as "
+        "battlestartmenu_006 (hashed CRC-32/BZIP2) / Storm 1 ids like start_top_16.",
+        {"game": {"type": "string"}, "query": {"type": "string"}, "lang": {"type": "string"},
+         "limit": {"type": "integer"}},
+        ("game", "query"),
+    ),
+    _tool(
+        "storm_ui_dump", "Storm UI Dump",
+        "Decode UI chunks of one xfbin to JSON: sprites/sprite anims (S1), clumps, coords, "
+        "models (NUD meshes), materials, anms, cameras (S2/S3/S4).",
+        {"game": {"type": "string"}, "file": {"type": "string"}, "chunk": {"type": "string"},
+         "type": {"type": "string"}, "limit": {"type": "integer"}},
+        ("game", "file"),
+    ),
+    _tool(
+        "storm_ui_render", "Storm UI Render",
+        "Render UI from decoded assets: contact sheet of an xfbin (default), named sprites/clumps "
+        "(item), an anm layout (clumps attached to its dummies), or a compose spec (layers of "
+        "sprites, clumps, layouts, game-font text, rects, images). Writes screen.png, per-layer "
+        "PNGs, index.html (HTML replica) and layout.json under ~/storm-ui on fedora.",
+        {"game": {"type": "string"}, "file": {"type": "string"},
+         "item": {"type": "array", "items": {"type": "string"}}, "layout": {"type": "string"},
+         "spec": {"type": "string"}, "frame": {"type": "number"}, "frames": {"type": "integer"},
+         "out": {"type": "string"}},
+        ("game",), read_only=False,
+    ),
+    _tool(
+        "storm_ui_index", "Storm UI Index",
+        "(Re)build the chunk-name index of UI xfbins used by storm_ui_find.",
+        {"game": {"type": "string"}},
+        read_only=False,
+    ),
+    _tool(
         "storm_builds", "Storm Builds",
         "List build aliases, programs, SHA-256, base and counts.",
     ),
@@ -234,7 +280,7 @@ TOOLS = [
 ]
 
 TOOL_NAMES = {t["name"] for t in TOOLS}
-BATCH_TOOLS = TOOL_NAMES - {"storm_batch", "storm_export"}
+BATCH_TOOLS = TOOL_NAMES - {"storm_batch", "storm_export", "storm_ui_render", "storm_ui_index"}
 PROMPTS = [
     {
         "name": "rollback_audit",
@@ -386,6 +432,34 @@ def build_argv(name: str, args: dict, db: str | None, backend: str | None) -> li
     elif name == "storm_asset_info":
         argv = ["asset_info", _req(args, "game"), _req(args, "path"),
                 "--max-chunks", str(int(args.get("max_chunks", 200)))]
+    elif name == "storm_ui_find":
+        argv = ["ui_find", _req(args, "game"), _req(args, "query"),
+                "--limit", str(int(args.get("limit", 12))), "--lang", args.get("lang", "eng")]
+        if args.get("no_code"):
+            argv.append("--no-code")
+    elif name == "storm_ui_text":
+        argv = ["ui_text", _req(args, "game"), _req(args, "query"),
+                "--limit", str(int(args.get("limit", 30))), "--lang", args.get("lang", "eng")]
+    elif name == "storm_ui_dump":
+        argv = ["ui_dump", _req(args, "game"), _req(args, "file"), "--limit", str(int(args.get("limit", 40)))]
+        for key in ("chunk", "type"):
+            if args.get(key):
+                argv += [f"--{key}", str(args[key])]
+    elif name == "storm_ui_render":
+        argv = ["ui_render", _req(args, "game")]
+        if args.get("file"):
+            argv.append(str(args["file"]))
+        for it in args.get("item") or []:
+            argv += ["--item", str(it)]
+        for key in ("layout", "spec", "out"):
+            if args.get(key):
+                argv += [f"--{key}", str(args[key])]
+        if args.get("frame") is not None:
+            argv += ["--frame", str(float(args["frame"]))]
+        if args.get("frames"):
+            argv += ["--frames", str(int(args["frames"]))]
+    elif name == "storm_ui_index":
+        argv = ["ui_index"] + (["-g", str(args["game"])] if args.get("game") else [])
     elif name == "storm_builds":
         argv = ["builds"]
     else:  # storm_stat

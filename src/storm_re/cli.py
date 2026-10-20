@@ -7,6 +7,7 @@ import json
 import sys
 
 from . import __version__, commands
+from .ui import commands as ui_commands
 from .db import DBError
 from .mcp import MCPError
 from .resolve import ResolveError
@@ -213,6 +214,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("path", help="path under the game root, or entry path inside its CPK")
     sp.add_argument("--max-chunks", type=int, default=200)
     sp.set_defaults(func=commands.cmd_asset_info)
+
+    ui_commands.add_parsers(sub, common)
 
     return p
 

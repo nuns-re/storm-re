@@ -1,0 +1,143 @@
+{
+ "game": "s1",
+ "title": "Storm 1 pause (1P vs COM)",
+ "layers": [
+  {
+   "name": "bg",
+   "rect": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "color": "#3a6a50"
+  },
+  {
+   "name": "tint",
+   "rect": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "color": "#1e5a7850"
+  },
+  {
+   "name": "window",
+   "file": "data/interface/window/window.xfbin",
+   "sprite": "xwindow_han01",
+   "at": [
+    640,
+    360
+   ],
+   "size": [
+    735.88,
+    272
+   ]
+  },
+  {
+   "name": "choicebar",
+   "file": "data/interface/cmn/WIN64/cmn.xfbin",
+   "sprite": "xcmn_choicebar00",
+   "at": [
+    640,
+    276.0
+   ],
+   "size": [
+    414.18,
+    null
+   ]
+  },
+  {
+   "name": "item0",
+   "text": "1P COMMAND CHART",
+   "game_font": "data/interface/font/xfgame_cmn.fnt.xfbin",
+   "tracking": 0.89,
+   "at": [
+    640,
+    272.0
+   ],
+   "anchor": "mm",
+   "color": "#a02828"
+  },
+  {
+   "name": "item1",
+   "text": "1P BASIC COMMAND CHART",
+   "game_font": "data/interface/font/xfgame_cmn.fnt.xfbin",
+   "tracking": 0.89,
+   "at": [
+    640,
+    316.0
+   ],
+   "anchor": "mm",
+   "color": "#181818"
+  },
+  {
+   "name": "item2",
+   "text": "CONTROL SETTINGS",
+   "game_font": "data/interface/font/xfgame_cmn.fnt.xfbin",
+   "tracking": 0.89,
+   "at": [
+    640,
+    360.0
+   ],
+   "anchor": "mm",
+   "color": "#181818"
+  },
+  {
+   "name": "item3",
+   "text": "BACK TO CHARACTER SELECT SCREEN",
+   "game_font": "data/interface/font/xfgame_cmn.fnt.xfbin",
+   "tracking": 0.89,
+   "at": [
+    640,
+    404.0
+   ],
+   "anchor": "mm",
+   "color": "#181818"
+  },
+  {
+   "name": "item4",
+   "text": "BACK TO MODE SELECT SCREEN",
+   "game_font": "data/interface/font/xfgame_cmn.fnt.xfbin",
+   "tracking": 0.89,
+   "at": [
+    640,
+    448.0
+   ],
+   "anchor": "mm",
+   "color": "#181818"
+  },
+  {
+   "name": "help_strip",
+   "file": "data/interface/cmn/WIN64/cmn.xfbin",
+   "sprite": "xcmn_hwindow00",
+   "at": [
+    640,
+    610
+   ],
+   "size": [
+    800,
+    null
+   ]
+  },
+  {
+   "name": "help_text",
+   "text": "Review 1P's controls for combos and other moves.",
+   "game_font": "data/interface/font/xfgame_cmn.fnt.xfbin",
+   "tracking": 0.89,
+   "at": [
+    252,
+    610
+   ],
+   "anchor": "lm",
+   "color": "#ffffff",
+   "clip": [
+    240,
+    590,
+    800,
+    40
+   ]
+  }
+ ]
+}
