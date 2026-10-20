@@ -185,3 +185,31 @@ def hot_json() -> Path:
     if env:
         return Path(env).expanduser()
     return Path(__file__).resolve().parents[2] / "hot.json"
+
+
+# extracted CPK trees: <root>/<game>/<cpk dir relative to exe root>/<cpk name>/<entries>
+ASSET_GAMES: dict[str, list[str]] = {
+    "storm1": ["s1", "s1-clean"],
+    "storm2": ["s2"],
+    "storm3hd": ["s3", "s3hd", "storm3"],
+    "storm3fb": ["s3fb"],
+    "stormrev": ["rev", "revolution"],
+    "storm4": ["s4", "s4-109", "s4-release"],
+    "stormgen": ["gen", "generations"],
+}
+
+
+def asset_game(name: str) -> str:
+    key = name.strip().lower()
+    for game, aliases in ASSET_GAMES.items():
+        if key == game or key in aliases:
+            return game
+    raise ValueError(f"unknown asset game {name!r} (use {', '.join(ASSET_GAMES)})")
+
+
+def assets_root() -> Path:
+    return Path(os.environ.get("STORM_RE_ASSETS", "~/storm-cpk-extracted")).expanduser()
+
+
+def assets_win_root() -> str:
+    return os.environ.get("STORM_RE_ASSETS_WIN", r"F:\storm-cpk-extracted")

@@ -5,7 +5,7 @@ Storm-aware layer in front of `pyghidra-mcp`. It resolves names and addresses,
 symbolizes decompiled code, maps functions across builds, and extracts rollback
 state surfaces.
 
-- MCP server name: **`storm-re`** (18 tools), registered in `~/ghost-brain/mcp.json`
+- MCP server name: **`storm-re`** (22 tools), registered in `~/ghost-brain/mcp.json`
 - CLI: `~/storm-re/bin/storm-re` (same behavior as the MCP)
 - DB: `~/.local/share/storm-re/storm-re.db`
 - Repo/specs: `~/storm-re/` (`SPEC-phase0.md` … `SPEC-phase3*.md`)
@@ -13,7 +13,13 @@ state surfaces.
 ## Rule of thumb
 
 Do not start with `decompile_function` or `list_xrefs`. Ask `storm-re` first;
-fall back to the raw `ghidra` MCP only when it cannot answer.
+fall back to the raw `ghidra` MCP only when it cannot answer. `storm_explain`
+is the one-call default for a single function; `storm_batch` handles several
+read-only questions at once.
+
+Native MCP extras: resources for full reports/code (`storm-re://builds`,
+`storm-re://topic/{topic}`, `storm-re://function/{build}/{rva}`), prompts for
+rollback/story/clean-vs-mod workflows, and stdio progress/cancellation.
 
 ```text
 resolve → show / symbolize → state_surface / write_sites → decomp → diff
@@ -35,12 +41,21 @@ resolve → show / symbolize → state_surface / write_sites → decomp → diff
 | Input chain map | `storm_input_path` | `input_path` | 3+ decompiles |
 | Timer/frame scan | `storm_frame_tick` | `frame_tick` | N seeds, cache-first |
 | Steam/net surface | `storm_net_session` | `net_session` | N seeds + imports |
+| Explain one function | `storm_explain` | `explain` | resolve+decomp+symbolize+maps |
+| Batch read-only calls | `storm_batch` | — | up to 10 tools |
 | Story dispatch | `storm_scene_dispatch` | `scene_dispatch` | N seeds |
 | Batch build diff | `storm_patch_diff` | `patch_diff` | 2N decompiles |
 | Markdown report | `storm_export` | `export` | SQLite + cached maps |
 | Symbol search | `storm_find` | `find` | local (symbol mode) |
 | Builds and shas | `storm_builds` | `builds` | local |
 | Cache/BSim/index stats | `storm_stat` | `stat` | local |
+| Find extracted CPK files | `storm_asset_find` | `asset_find` | local SQLite |
+| One CPK file + xfbin chunks | `storm_asset_info` | `asset_info` | local file read |
+
+Asset tools search `~/storm-cpk-extracted/<game>/<cpk dir>/<cpk name>/<entry>`
+(games `storm1 storm2 storm3hd storm3fb stormrev storm4 stormgen`, build aliases
+like `s2` work); results carry `fedora_path` and `winpc_path` (`F:\storm-cpk-extracted`).
+Empty query = per-CPK overview. Re-index with `storm-re asset_index` after re-extracting.
 
 `resolve`, `show`, `stat`, `builds`, symbol `find`, and cached `symbolize`/
 `state_surface`/`write_sites` work with **Ghidra down**. `decomp`/`xrefs` need

@@ -136,7 +136,6 @@ def build_report(
 
 def write_report(markdown: str, out: str) -> str:
     if out == "-":
-        print(markdown)
         return "-"
     path = Path(out).expanduser()
     path.parent.mkdir(parents=True, exist_ok=True)

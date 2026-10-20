@@ -147,6 +147,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--code", action="store_true", help="include symbolized/text code")
     sp.set_defaults(func=commands.cmd_export)
 
+    sp = sub.add_parser("explain", parents=[common], help="one-call function explanation")
+    sp.add_argument("target")
+    sp.add_argument("-b", "--build", default="s4")
+    sp.add_argument("--max-bytes", type=int, default=8000)
+    sp.set_defaults(func=commands.cmd_explain)
+
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
 
@@ -188,6 +194,25 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--write", help="write the full symbolized code to this path")
     sp.add_argument("--refresh", action="store_true", help="ignore the decompile cache")
     sp.set_defaults(func=commands.cmd_symbolize)
+
+    sp = sub.add_parser("asset_index", parents=[common], help="index extracted CPK trees")
+    sp.add_argument("--root", help="extraction root (default STORM_RE_ASSETS or ~/storm-cpk-extracted)")
+    sp.add_argument("--game", action="append", help="only these games (repeatable)")
+    sp.set_defaults(func=commands.cmd_asset_index)
+
+    sp = sub.add_parser("asset_find", parents=[common], help="search extracted CPK files")
+    sp.add_argument("query", help="path substring, or glob with * ? [; empty = per-CPK overview")
+    sp.add_argument("-g", "--game")
+    sp.add_argument("--ext")
+    sp.add_argument("--cpk", help="archive path substring, e.g. sim/data")
+    sp.add_argument("--limit", type=int, default=50)
+    sp.set_defaults(func=commands.cmd_asset_find)
+
+    sp = sub.add_parser("asset_info", parents=[common], help="inspect one extracted file")
+    sp.add_argument("game")
+    sp.add_argument("path", help="path under the game root, or entry path inside its CPK")
+    sp.add_argument("--max-chunks", type=int, default=200)
+    sp.set_defaults(func=commands.cmd_asset_info)
 
     return p
 

@@ -6,7 +6,7 @@ import difflib
 import json
 from pathlib import Path
 
-from . import config, registry
+from . import assets, config, registry
 from . import bsim as bsim_mod
 from . import indexer
 from .db import DB
@@ -28,6 +28,7 @@ from .netsession import analyze_net_session
 from .scenedispatch import analyze_scene_dispatch
 from .patchdiff import analyze_patch_diff
 from .export import build_report, write_report
+from .explain import explain
 from .symbolize import symbolize_code
 from .text import fmt_addr, one_line, truncate
 from .decomp import load_decomp
@@ -965,10 +966,41 @@ def cmd_export(args) -> int:
     out = args.out or f"storm-re-{args.topic}.md"
     path = write_report(markdown, out)
     payload = {**meta, "path": path}
+    if out == "-":
+        payload["markdown"] = markdown
+        if getattr(args, "json", False):
+            emit(args, payload, "")
+        else:
+            print(markdown)
+        return 0
     if getattr(args, "json", False):
         emit(args, payload, "")
     else:
         print(f"wrote {path} ({meta['bytes']} bytes, {len(meta['entries'])} entries)")
+    return 0
+
+
+def cmd_explain(args) -> int:
+    db = open_db(args)
+    client = make_client(args)
+    result = explain(db, client, args.target, args.build, max_bytes=args.max_bytes)
+    lines = [
+        f"build    {result['build']}  {result['target']['program']}",
+        f"rva      {result['target']['rva']}  va {result['target']['va']}",
+        f"name     {result['target']['name'] or '(no symbol)'}",
+        f"signature {result['signature']}",
+        f"callers  {result['caller_count']}  callees {result['callee_count']}  "
+        f"renamed {result['renamed']}  unresolved {result['unresolved']}",
+    ]
+    if result["maps"]:
+        lines.append("maps:")
+        for m in result["maps"]:
+            lines.append(f"  {m['to_build']:<10} {m['to_rva']:<10} {m['method']:<12} {m['score']:.2f} {m['confidence']}")
+    if result["unmapped"]:
+        lines.append("unmapped: " + ", ".join(result["unmapped"]))
+    lines.append("")
+    lines.append(result["code"])
+    emit(args, result, "\n".join(lines))
     return 0
 
 
@@ -993,4 +1025,49 @@ def cmd_stat(args) -> int:
         ]
     )
     emit(args, stats, text)
+    return 0
+
+
+def cmd_asset_index(args) -> int:
+    db = open_db(args, create=True)
+    games = [config.asset_game(g) for g in args.game] if args.game else None
+    root = Path(args.root).expanduser() if args.root else config.assets_root()
+    result = assets.index(db, root, games)
+    emit(args, result, f"indexed {result['files']} files ({result['bytes'] / 1e9:.1f} GB) "
+                       f"for {', '.join(result['games'])} from {result['root']} in {result['sec']}s")
+    return 0
+
+
+def cmd_asset_find(args) -> int:
+    db = open_db(args)
+    if not args.query.strip():
+        result = assets.summary(db)
+        rows = [[g, c["cpk"], c["files"], f"{c['bytes'] / 1e6:.0f} MB"]
+                for g, v in result["games"].items() for c in v["cpks"]]
+        emit(args, result, _table(["game", "cpk", "files", "size"], rows))
+        return 0
+    result = assets.find(db, args.query, game=args.game, ext=args.ext, cpk=args.cpk,
+                         limit=args.limit)
+    rows = [[r["game"], r["cpk"] or "(loose)", r["entry"], r["size"], r["magic"]]
+            for r in result["results"]]
+    text = _table(["game", "cpk", "entry", "size", "magic"], rows)
+    emit(args, result, f"{text}\n{len(rows)} of {result['total']}")
+    return 0
+
+
+def cmd_asset_info(args) -> int:
+    db = open_db(args)
+    result = assets.info(db, args.game, args.path, max_chunks=args.max_chunks)
+    lines = [f"{k:<12} {result[k]}" for k in
+             ("game", "cpk", "entry", "size", "magic", "fedora_path", "winpc_path")]
+    for o in result["other_games"]:
+        lines.append(f"also in      {o['game']}  {o['rel']}  {o['size']}"
+                     + ("" if o["same_size"] else "  (size differs)"))
+    if "xfbin" in result:
+        x = result["xfbin"]
+        lines.append(f"xfbin        {x['chunk_count']} chunks")
+        lines += [f"  {c['type']:<24} {c['name']:<32} {c['path']}" for c in x["chunks"]]
+    if "xfbin_error" in result:
+        lines.append(f"xfbin error  {result['xfbin_error']}")
+    emit(args, result, "\n".join(lines))
     return 0

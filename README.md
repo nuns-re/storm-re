@@ -72,19 +72,49 @@ Global: `--db`, `--mcp`, `--json`, `--quiet`, `--timeout`, `--no-cache`.
 Exit codes: `0` ok, `1` usage, `2` not found/ambiguous, `3` backend, `4` diff
 target missing, `5` database.
 
+## Extracted CPK assets
+
+Decrypted CPK trees live in `~/storm-cpk-extracted/<game>/<cpk dir>/<cpk name>/<entry>`
+(games: `storm1 storm2 storm3hd storm3fb stormrev storm4 stormgen`; PC mirror
+`F:\storm-cpk-extracted`). `CPKS.tsv` in that root lists the archives; files
+outside them are loose disc files.
+
+```sh
+bin/storm-re asset_index                 # (re)index all games, ~2 s
+bin/storm-re asset_index --game s4       # one game
+bin/storm-re asset_find ""               # per-game/per-CPK overview
+bin/storm-re asset_find 1nrtbod1 -g s2   # path substring; globs with * ? [
+bin/storm-re asset_info s2 data/spc/1nrtbod1.xfbin   # paths, other games, xfbin chunks
+```
+
+Roots: `STORM_RE_ASSETS`, `STORM_RE_ASSETS_WIN`. Re-run `asset_index` after
+re-extracting.
+
 ## MCP server
 
 ```sh
 bin/storm-re-mcp --db ~/.local/share/storm-re/storm-re.db
 ```
 
-Stdio, no third-party packages. Tools: `storm_resolve`, `storm_decomp`,
-`storm_xrefs`, `storm_diff`, `storm_map`, `storm_find`, `storm_show`,
-`storm_builds`, `storm_stat`, `storm_symbolize`, `storm_state_surface`,
-`storm_write_sites`, `storm_input_path`, `storm_frame_tick`, `storm_net_session`,
-`storm_scene_dispatch`, `storm_patch_diff`, `storm_export`. Each tool runs the
-CLI with `--json`, so the MCP
-and CLI cannot drift. Responses are capped at 48 KB.
+Stdio by default, no third-party packages. 22 tools: the resolver/cache/index
+surface plus `storm_explain` (one-call function explanation), `storm_batch`
+(several read-only calls in one request) and `storm_asset_find`/`storm_asset_info`
+(decrypted CPK files). Every tool runs the CLI with `--json`,
+so MCP and CLI cannot drift.
+
+MCP features:
+
+- `initialize` returns Storm-specific server instructions and negotiates
+  `2024-11-05` / `2025-03-26` / `2025-06-18`.
+- Tool annotations (`readOnlyHint`, `idempotentHint`) and `structuredContent`.
+- Resources: `storm-re://builds`, `storm-re://stats`, `storm-re://assets`,
+  `storm-re://topic/{topic}`, `storm-re://function/{build}/{rva}`.
+- Prompts: `rollback_audit`, `story_port`, `clean_vs_mod`, `function_explain`.
+- Stdio progress notifications and cancellation; long calls run in a worker.
+- Optional HTTP JSON endpoint: `bin/storm-re-mcp --http 127.0.0.1:8788`.
+  Bearer token via `--token`/`STORM_RE_MCP_TOKEN`; non-loopback bind requires a
+  token. HTTP has no SSE progress stream.
+- Tool responses are capped at 48 KB; use resources for full reports/code.
 
 Register it (do not restart a running Ghost Brain service just to load it):
 
@@ -139,7 +169,8 @@ PYTHONPATH=src:tests python3 -m unittest discover -s tests -p 'test_*.py'
 STORM_RE_LIVE=1 PYTHONPATH=src:tests python3 -m unittest tests.test_live tests.test_live_phase1 tests.test_live_phase2 tests.test_live_phase3 tests.test_live_phase3_surface tests.test_live_phase3_writesites \
     tests.test_live_phase3_inputpath tests.test_live_phase3_frametick \
     tests.test_live_phase3_netsession tests.test_live_phase3_scenedispatch \
-    tests.test_live_phase3_patchdiff tests.test_live_phase3_export -v
+    tests.test_live_phase3_patchdiff tests.test_live_phase3_export \
+    tests.test_live_phase3_mcp2 -v
 
 # live, human-readable
 tests/live_smoke.sh
