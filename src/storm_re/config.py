@@ -52,17 +52,18 @@ BUILDS: dict[str, dict] = {
         "desc": "Storm 2",
     },
     "s1": {
-        "program": "/NSUNS1.exe-a9fe00",
-        "aliases": ["storm1"],
-        "game": "storm1",
-        "desc": "Storm 1 (modded import)",
-    },
-    "s1-clean": {
         "program": "/NSUNS1_steam_a68ea53d.exe-92b38e",
-        "aliases": ["s1-steam", "storm1-clean"],
+        "aliases": ["storm1", "s1-steam", "s1-clean", "storm1-clean"],
         "game": "storm1",
-        "desc": "Storm 1 clean Steam exe (a68ea53d), names inherited from s1 by RVA",
-        "symbol_fallback": "s1",
+        "desc": "Storm 1 Steam exe (a68ea53d), the build players run",
+        "symbol_fallback": "s1-modded",
+        "image_end": 0xC67000,
+    },
+    "s1-modded": {
+        "program": "/NSUNS1.exe-a9fe00",
+        "aliases": ["s1-mod"],
+        "game": "storm1",
+        "desc": "Storm 1 Steam exe plus a third-party mod (10231093), for patch_diff only",
     },
     "s1-debug": {
         "program": "/NSUNS1_debug.exe-52c7ee",
@@ -90,6 +91,12 @@ BUILDS: dict[str, dict] = {
     },
 }
 
+# RVAs at or past a build's image_end exist only in the modded import.
+def in_image(alias: str, rva: int) -> bool:
+    end = BUILDS.get(alias, {}).get("image_end")
+    return end is None or rva < end
+
+
 # Manual name CSVs. Build attribution is explicit: NSUNS4.manual.csv disagrees
 # with 1.09 at 0x82320 and is treated as 1.07.
 MANUAL_SOURCES: list[tuple[str, str]] = [
@@ -109,7 +116,7 @@ TARGET_EXE_PATTERNS: list[tuple[str, str]] = [
     ("NSUNS4_release", "s4"),
     ("NSUNS4_1.07", "s4-107"),
     ("NSUNS1_debug", "s1-debug"),
-    ("NSUNS1_steam", "s1-clean"),
+    ("NSUNS1_steam", "s1"),
     ("NSUNS1.exe", "s1"),
     ("NSUNS2.exe", "s2"),
     ("NSUNS3.exe", "s3"),
@@ -128,7 +135,7 @@ BUILD_BASES: dict[str, int] = {
     "s2": 0x140000000,
     "s1": 0x140000000,
     "s1-debug": 0x140000000,
-    "s1-clean": 0x140000000,
+    "s1-modded": 0x140000000,
     "connections": 0x140000000,
     "s3fb": 0x400000,
     "revolution": 0x400000,

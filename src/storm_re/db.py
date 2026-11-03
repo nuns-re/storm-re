@@ -302,15 +302,17 @@ class DB:
         )
 
     def copy_symbols(
-        self, from_build: str, to_build: str, source: str, confidence: str = "medium"
+        self, from_build: str, to_build: str, image_end: int | None = None
     ) -> int:
+        """Copy names to a build with identical RVAs, confidence and source kept."""
         cur = self.conn.execute(
             """INSERT OR IGNORE INTO symbol
                (build_alias, rva, name, short_name, namespace, confidence,
                 conf_rank, source, source_rank, size, evidence)
-               SELECT ?, rva, name, short_name, namespace, ?, 2, ?, 2, size, evidence
-               FROM symbol WHERE build_alias=?""",
-            (to_build, confidence, source, from_build),
+               SELECT ?, rva, name, short_name, namespace, confidence,
+                      conf_rank, source, source_rank, size, evidence
+               FROM symbol WHERE build_alias=? AND rva < ?""",
+            (to_build, from_build, image_end if image_end is not None else 1 << 62),
         )
         self.conn.commit()
         return cur.rowcount

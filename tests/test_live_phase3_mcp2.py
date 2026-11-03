@@ -84,7 +84,7 @@ class LiveMCP2Tests(unittest.TestCase):
         resp = self.rpc("resources/read", {"uri": "storm-re://builds"})
         text = resp["result"]["contents"][0]["text"]
         self.assertIn("s4", text)
-        self.assertIn("s1-clean", text)
+        self.assertIn("s1-modded", text)
 
     def test_resource_topic(self):
         resp = self.rpc("resources/read", {"uri": "storm-re://topic/input"})
@@ -104,7 +104,7 @@ class LiveMCP2Tests(unittest.TestCase):
             "jsonrpc": "2.0", "id": rid, "method": "tools/call",
             "params": {
                 "name": "storm_patch_diff",
-                "arguments": {"from_build": "s1-clean", "to_build": "s1", "limit": 20},
+                "arguments": {"from_build": "s1", "to_build": "s1-modded", "limit": 20},
                 "_meta": {"progressToken": "p1"},
             },
         }

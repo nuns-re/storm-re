@@ -175,8 +175,8 @@ workflows.
 
 ## Builds
 
-`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`,
-`s1-clean`, `s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64,
+`s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1` (Steam
+exe, alias `s1-clean`), `s1-modded` (community mod, patch_diff only), `s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64,
 name/BSim source only). Defined in `src/storm_re/config.py`.
 
 ## Symbol precedence

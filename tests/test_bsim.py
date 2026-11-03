@@ -21,6 +21,7 @@ class BSimTests(unittest.TestCase):
         self.assertEqual(bsim.build_from_path("_NSUNS4_release.exe-x.bsim.tsv"), "s4")
         self.assertEqual(bsim.build_from_path("_NSUNS4_debug_1.06.exe-x.bsim.tsv"), "s4-debug")
         self.assertEqual(bsim.build_from_path("NSUNS1.exe-x.bsim.tsv"), "s1")
+        self.assertEqual(bsim.build_from_path("NSUNS1_steam_a68ea53d.exe-x.bsim.tsv"), "s1")
         self.assertEqual(bsim.build_from_path("NSUNS1_debug.exe-x.bsim.tsv"), "s1-debug")
         self.assertIsNone(bsim.build_from_path("JJASBR_vs_full.bsim.tsv"))
         self.assertIsNone(bsim.build_from_path("NSUNS2_X360_0902.bsim.tsv"))

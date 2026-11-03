@@ -243,7 +243,7 @@ def analyze_patch_diff(
         "warnings": warnings,
         "notes": [
             "Byte mode compares function bytes at each common symbol's RVA, so call-site patches are found even when decompiled text is similar.",
-            "For clean-vs-modded exe, both programs must be registered and their file paths present; s1-clean is the clean Steam exe.",
+            "For clean-vs-modded exe, both programs must be registered and their file paths present; s1 is the Steam exe, s1-modded the mod.",
             "Text mode compares decompiled code when files are unavailable or --no-byte-diff is set.",
             "Similarity is line-based decompiled text, so renamed locals lower it.",
         ],

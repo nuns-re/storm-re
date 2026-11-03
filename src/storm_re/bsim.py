@@ -77,6 +77,8 @@ def parse_tsv(
                 unknown += 1
                 continue
             t_rva = _rva(target_addr, bases.get(target_build, 0))
+            if not (config.in_image(build, q_rva) and config.in_image(target_build, t_rva)):
+                continue
             per_func[q_rva].append(
                 (q_rva, parts[2], target_build, t_rva, parts[4], sim, sig)
             )

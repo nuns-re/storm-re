@@ -269,7 +269,7 @@ def ingest_symbols(db, quiet: bool = False) -> dict:
         fallback = meta.get("symbol_fallback")
         if not fallback:
             continue
-        n = db.copy_symbols(fallback, alias, source=f"inherited:{fallback}")
+        n = db.copy_symbols(fallback, alias, image_end=meta.get("image_end"))
         inherited[alias] = n
         if not quiet:
             print(f"  {alias:<12} {n:>6} inherited symbols ({fallback})")

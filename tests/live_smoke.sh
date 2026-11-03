@@ -31,7 +31,7 @@ echo "== scene dispatch"
 $RUN scene_dispatch -b s4 --limit 10
 echo "== patch diff"
 $RUN patch_diff --from s4 --to s4-debug --limit 3
-$RUN patch_diff --from s1-clean --to s1 --limit 3
+$RUN patch_diff --from s1 --to s1-modded --limit 3
 echo "== export"
 $RUN export input --out /tmp/storm-re-input-smoke.md --limit 5
 echo "== find"

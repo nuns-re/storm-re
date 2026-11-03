@@ -14,8 +14,8 @@ Identify a build by SHA-256, not by file name (several builds share a name).
 
 | Build | File name | SHA-256 prefix | Notes |
 |---|---|---|---|
-| Storm 1 (Steam) | `NSUNS1.exe` | `a68ea53d` | clean Steam exe |
-| Storm 1 (Steam, modded) | `NSUNS1.exe` | `10231093` | community-modded copy: 4 extra sections, ~80 call patches, same RVAs as `a68ea53d` |
+| Storm 1 (Steam) | `NSUNS1.exe` | `a68ea53d` | Steam exe, build `s1`; use this one |
+| Storm 1 (Steam, modded) | `NSUNS1.exe` | `10231093` | community-modded copy, build `s1-modded`: 4 extra sections past RVA 0xC67000, 92 patched spots in 44 functions, `d3d11` import renamed; other RVAs match `a68ea53d` |
 | Storm 1 debug | `NSUNS1_debug.exe` | `d209f8d0` | |
 | Storm 2 | `NSUNS2.exe` | `69748801` | |
 | Storm 3 HD (Full Burst HD, Steam 2017) | `NSUNS3.exe` | `55b726e9` | 64-bit; preferred Storm 3 target |

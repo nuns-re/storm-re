@@ -51,14 +51,14 @@ class LivePatchDiffTests(unittest.TestCase):
     def _has_clean(self):
         _, data = cli_json("builds")
         return bool(data) and any(
-            b["alias"] == "s1-clean" and b["present"] for b in data["builds"]
+            b["alias"] == "s1-modded" and b["present"] for b in data["builds"]
         )
 
     def test_clean_vs_mod_byte_diff(self):
         if not self._has_clean():
-            self.skipTest("s1-clean is not registered")
+            self.skipTest("s1-modded is not registered")
         proc, data = cli_json(
-            "patch_diff", "--from", "s1-clean", "--to", "s1", "--limit", "5"
+            "patch_diff", "--from", "s1", "--to", "s1-modded", "--limit", "5"
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(data["stats"]["mode"], "byte")
@@ -69,9 +69,9 @@ class LivePatchDiffTests(unittest.TestCase):
 
     def test_clean_vs_mod_seed(self):
         if not self._has_clean():
-            self.skipTest("s1-clean is not registered")
+            self.skipTest("s1-modded is not registered")
         proc, data = cli_json(
-            "patch_diff", "--from", "s1-clean", "--to", "s1",
+            "patch_diff", "--from", "s1", "--to", "s1-modded",
             "--seeds", "ccPlayerRpg::CtrlAct_RPG_DASH",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -81,7 +81,7 @@ class LivePatchDiffTests(unittest.TestCase):
 
     def test_clean_vs_mod_mcp(self):
         if not self._has_clean():
-            self.skipTest("s1-clean is not registered")
+            self.skipTest("s1-modded is not registered")
         env = dict(os.environ)
         env["PYTHONPATH"] = str(ROOT / "src")
         proc = subprocess.Popen(
@@ -111,7 +111,7 @@ class LivePatchDiffTests(unittest.TestCase):
             resp = rpc(
                 2, "tools/call",
                 {"name": "storm_patch_diff",
-                 "arguments": {"from_build": "s1-clean", "to_build": "s1", "limit": 3}},
+                 "arguments": {"from_build": "s1", "to_build": "s1-modded", "limit": 3}},
             )
             result = resp["result"]
             data = json.loads(result["content"][0]["text"])

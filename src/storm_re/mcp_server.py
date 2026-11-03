@@ -591,12 +591,12 @@ def _prompt_text(name: str, args: dict) -> str:
             "as runtime ids, not exe addresses."
         )
     if name == "clean_vs_mod":
-        a = args.get("from_build", "s1-clean")
-        b = args.get("to_build", "s1")
+        a = args.get("from_build", "s1")
+        b = args.get("to_build", "s1-modded")
         return (
             f"Diff `{a}` against `{b}` with storm_patch_diff (byte mode). "
             "Summarize changed functions, show one call-site patch, and note "
-            "that s1-clean names are inherited by RVA."
+            "that s1 is the Steam exe and s1-modded is the third-party mod."
         )
     return (
         f"Explain `{args.get('target', 'ccPlayer::ChangeAction')}` with "

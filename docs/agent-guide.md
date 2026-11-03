@@ -151,12 +151,14 @@ decompiles the changed functions for signature/similarity/callee detail.
 Clean vs modded NSUNS1:
 
 ```text
-storm_patch_diff --from s1-clean --to s1 --limit 20
+storm_patch_diff --from s1 --to s1-modded --limit 20
 ```
 
-`s1-clean` is the clean Steam exe (`a68ea53d…`); its names are inherited from
-the modded `s1` import by RVA (medium confidence). Byte mode found 37 changed
-functions, including `ccPlayerRpg::CtrlAct_RPG_DASH` call redirects.
+`s1` is the Steam exe (`a68ea53d…`), the build players run. `s1-modded` is a
+community-modded copy (`10231093…`). Names come from a CSV keyed by the modded sha
+and stop at the Steam image end, 0xC67000: anything past it is mod code. Bytes
+differ in 92 spots across 44 functions, including
+`ccPlayerRpg::CtrlAct_RPG_DASH` call redirects.
 
 `export` writes a markdown report from indexed facts and cached maps. It never
 invents prose; missing/error entries are counted as skipped.
@@ -175,7 +177,7 @@ before reading a decompile, and `symbolize` before quoting code.
 ## Build aliases
 
 `s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`
-(modded), `s1-clean` (clean Steam exe, names inherited from `s1` by RVA),
+(Steam exe, alias `s1-clean`), `s1-modded` (community mod, patch_diff only),
 `s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64).
 
 Limits: `s4-107` has only the manual names and no BSim export; the 1.06 BSim
