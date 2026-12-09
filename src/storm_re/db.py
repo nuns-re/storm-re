@@ -111,6 +111,53 @@ CREATE TABLE IF NOT EXISTS index_entry (
     PRIMARY KEY (topic, build_alias, name)
 );
 CREATE INDEX IF NOT EXISTS idx_index_name ON index_entry(name);
+CREATE TABLE IF NOT EXISTS matched_unit (
+    build_alias TEXT NOT NULL,
+    rva         INTEGER NOT NULL,
+    symbol      TEXT NOT NULL,
+    name        TEXT,
+    unit        TEXT,
+    commit_sha  TEXT,
+    main_sha    TEXT,
+    provenance  TEXT,
+    verdict     TEXT,
+    PRIMARY KEY (build_alias, rva, symbol)
+);
+CREATE INDEX IF NOT EXISTS idx_matched_unit ON matched_unit(build_alias, unit);
+CREATE TABLE IF NOT EXISTS pair_map (
+    from_build TEXT NOT NULL,
+    from_rva   INTEGER NOT NULL,
+    to_build   TEXT NOT NULL,
+    to_rva     INTEGER NOT NULL,
+    name       TEXT,
+    method     TEXT,
+    pair_conf  TEXT,
+    pair_via   TEXT,
+    score      REAL,
+    verdict    TEXT,
+    PRIMARY KEY (from_build, from_rva, to_build, to_rva)
+);
+CREATE INDEX IF NOT EXISTS idx_pair_to ON pair_map(to_build, to_rva);
+CREATE TABLE IF NOT EXISTS func_hash (
+    build_alias TEXT NOT NULL,
+    rva         INTEGER NOT NULL,
+    size        INTEGER,
+    hash        TEXT,
+    mhash       TEXT,
+    PRIMARY KEY (build_alias, rva)
+);
+CREATE INDEX IF NOT EXISTS idx_func_hash ON func_hash(build_alias, hash);
+CREATE INDEX IF NOT EXISTS idx_func_mhash ON func_hash(build_alias, mhash);
+CREATE TABLE IF NOT EXISTS annotation (
+    build_alias TEXT NOT NULL,
+    module      TEXT NOT NULL DEFAULT '',
+    rva         INTEGER NOT NULL,
+    kind        TEXT,
+    label       TEXT NOT NULL,
+    evidence    TEXT,
+    source      TEXT,
+    PRIMARY KEY (build_alias, module, rva, label)
+);
 """
 
 
@@ -333,6 +380,25 @@ class DB:
                    ORDER BY COALESCE(MAX(a.size),0) DESC, a.name
                    LIMIT ?""",
                 (from_build, to_build, limit),
+            )
+        )
+
+    def pairs_for(self, from_build: str, rva: int, to_build: str) -> list[sqlite3.Row]:
+        """Worklist pairs from rva, read in either direction."""
+        try:
+            return self._pairs_for(from_build, rva, to_build)
+        except sqlite3.OperationalError:  # DB from before the pair_map table
+            return []
+
+    def _pairs_for(self, from_build: str, rva: int, to_build: str) -> list[sqlite3.Row]:
+        return list(
+            self.conn.execute(
+                """SELECT to_rva AS rva, score, method, verdict FROM pair_map
+                   WHERE from_build=? AND from_rva=? AND to_build=?
+                   UNION ALL
+                   SELECT from_rva AS rva, score, method, verdict FROM pair_map
+                   WHERE to_build=? AND to_rva=? AND from_build=?""",
+                (from_build, rva, to_build, from_build, rva, to_build),
             )
         )
 

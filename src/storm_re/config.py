@@ -83,6 +83,16 @@ BUILDS: dict[str, dict] = {
         "game": "revolution",
         "desc": "Storm Revolution",
     },
+    "s4sw": {
+        # File-backed until imported into Ghidra: names, pairs and maps come from
+        # the DB; decompile/xrefs work once the ELF is imported (matched by file).
+        # Set [builds.s4sw] file = "/path/to/main.elf" in the config file.
+        "program": "/main.elf",
+        "file": "",
+        "aliases": ["s4-switch", "storm4-switch", "s4-nx"],
+        "game": "storm4",
+        "desc": "Storm 4 Switch main (NSO as ELF, arm64), matched-decomp names",
+    },
     "trilogy": {
         "program": "/main-69612a",
         "aliases": ["switch", "switch-trilogy"],
@@ -107,7 +117,10 @@ MANUAL_SOURCES: list[tuple[str, str]] = [
     ("s4-1.09-adventure.manual.csv", "s4"),
 ]
 
-SOURCE_RANK = {"manual": 3, "nucc": 2, "trilogy": 2, "ghidra": 1}
+SOURCE_RANK = {
+    "manual": 3, "s4decomp": 3, "nucc": 2, "trilogy": 2, "s4sw-pair": 2, "annot": 2,
+    "bsim": 1, "ghidra": 1,
+}
 CONF_RANK = {"high": 3, "medium": 2, "low": 1, "": 0}
 
 # BSim TSV target executable -> build alias. Order matters (debug before plain).
@@ -140,6 +153,7 @@ BUILD_BASES: dict[str, int] = {
     "s3fb": 0x400000,
     "revolution": 0x400000,
     "trilogy": 0x7100000000,
+    "s4sw": 0x7100000000,
 }
 
 

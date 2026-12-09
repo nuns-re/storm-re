@@ -6,7 +6,7 @@ import difflib
 import json
 from pathlib import Path
 
-from . import assets, config, registry
+from . import assets, config, registry, s4work
 from . import bsim as bsim_mod
 from . import indexer
 from .db import DB
@@ -14,6 +14,7 @@ from .mcp import MCPClient, MCPError
 from .mapper import map_all, map_name
 from .resolve import (
     NotFound,
+    ResolveError,
     Resolution,
     get_build_row,
     resolve,
@@ -73,6 +74,21 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(out)
 
 
+def unit_lines(unit: dict | None, annotations: list[dict] | None = None) -> list[str]:
+    """Matched-source link (path + commit, never the body) and role labels."""
+    lines = []
+    if unit:
+        via = unit.get("via")
+        where = f" via {via['build']} {via['rva']} ({via['pair_verdict']})" if via else ""
+        lines.append(
+            f"unit     {unit['unit']} @{unit['commit']}  [{unit['verdict']}; "
+            f"{unit['provenance']}]{where}"
+        )
+    for a in annotations or []:
+        lines.append(f"label    {a['label']} ({a['kind']}): {a['evidence']}")
+    return lines
+
+
 def _resolution_text(res: Resolution) -> str:
     lines = [
         f"build    {res.build}  {res.program}",
@@ -90,6 +106,7 @@ def _resolution_text(res: Resolution) -> str:
             )
     for note in res.notes:
         lines.append(f"note     {note}")
+    lines.extend(unit_lines(res.matched_unit, res.annotations))
     return "\n".join(lines)
 
 
@@ -605,6 +622,7 @@ def cmd_show(args) -> int:
         use_symbolized = bool(getattr(args, "symbolized", False) and r["symbolized"])
         body = r["symbolized"] if use_symbolized else r["text"]
         body, truncated = truncate(body, getattr(args, "max_bytes", 12000))
+        unit = s4work.unit_for(db, r["build_alias"], int(r["rva"]))
         entries.append(
             {
                 "topic": r["topic"],
@@ -616,6 +634,7 @@ def cmd_show(args) -> int:
                 "saved_pct": saved,
                 "symbolized": use_symbolized,
                 "truncated": truncated,
+                "matched_unit": unit,
                 "text": body,
             }
         )
@@ -624,6 +643,7 @@ def cmd_show(args) -> int:
             f"{r['name']}  ({r['status']}, saved {saved}%)"
             + ("  [symbolized]" if use_symbolized else "")
         )
+        blocks.extend(unit_lines(unit))
         if body:
             blocks.append(body)
         blocks.append("")
@@ -998,9 +1018,70 @@ def cmd_explain(args) -> int:
             lines.append(f"  {m['to_build']:<10} {m['to_rva']:<10} {m['method']:<12} {m['score']:.2f} {m['confidence']}")
     if result["unmapped"]:
         lines.append("unmapped: " + ", ".join(result["unmapped"]))
+    lines.extend(unit_lines(result.get("matched_unit"), result.get("annotations")))
+    if result.get("cache", {}).get("skipped"):
+        lines.append(f"note     {result['cache']['skipped']}")
     lines.append("")
     lines.append(result["code"])
     emit(args, result, "\n".join(lines))
+    return 0
+
+
+def _target(db: DB, args):
+    res = resolve(db, args.target, args.build, getattr(args, "addr_kind", None))
+    return res, f"{res.build} {fmt_addr(res.rva)} {res.name or '(no symbol)'}"
+
+
+def cmd_twins(args) -> int:
+    db = open_db(args)
+    res, head = _target(db, args)
+    out = s4work.twins(db, res.build, res.rva, limit=args.limit)
+    lines = [head, f"size     {out['size']}  hash {out['hash']}  twins {out['count']}"]
+    if out.get("note"):
+        lines.append(f"note     {out['note']}")
+    for t in out["twins"]:
+        u = t["matched_unit"]
+        lines.append(f"  {t['rva']:<10} {t['name'] or '(no symbol)'}  [{t['source'] or '-'}]"
+                     + (f"  unit {u['unit']} @{u['commit']} ({u['provenance']})" if u else ""))
+    if out["count"] > len(out["twins"]):
+        lines.append(f"  ... {out['count'] - len(out['twins'])} more")
+    if out.get("masked_count"):
+        lines.append(f"same shape, different branch/address targets (arm64 masked): {out['masked_count']}")
+        for t in out["masked_twins"]:
+            u = t["matched_unit"]
+            lines.append(f"  {t['rva']:<10} {t['name'] or '(no symbol)'}  [{t['source'] or '-'}]"
+                         + (f"  unit {u['unit']} @{u['commit']}" if u else ""))
+    emit(args, {"target": res.as_dict(), **out}, "\n".join(lines))
+    return 0
+
+
+def cmd_pair(args) -> int:
+    db = open_db(args)
+    res, head = _target(db, args)
+    if res.build not in ("s4", "s4sw"):
+        raise ResolveError(f"pairs exist only for s4 and s4sw, not {res.build}")
+    rows = s4work.pairs_of(db, res.build, res.rva)
+    if not rows:
+        raise NotFound(f"no PC<->Switch pair for {head}")
+    lines = [head]
+    for r in rows:
+        lines.append(f"  s4 {r['s4']} {r['s4_name'] or '?'}  <->  s4sw {r['s4sw']} "
+                     f"{r['s4sw_name'] or '?'}")
+        lines.append(f"     method {r['method']}  score {r['score']:.2f}  verdict {r['verdict']}  "
+                     f"pair_conf {r['pair_conf']}  via {r['pair_via']}")
+    emit(args, {"target": res.as_dict(), "pairs": rows}, "\n".join(lines))
+    return 0
+
+
+def cmd_unit(args) -> int:
+    db = open_db(args)
+    res, head = _target(db, args)
+    info = s4work.unit_info(db, res.build, res.rva)
+    if not info:
+        raise NotFound(f"no matched unit for {head}")
+    lines = [head] + unit_lines(info)
+    lines.append(f"judge    {info['judge_class'] or '(no PC pair)'}")
+    emit(args, {"target": res.as_dict(), "unit": info}, "\n".join(lines))
     return 0
 
 

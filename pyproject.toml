@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Build-aware resolver, decompile cache and MCP server for Storm-engine game RE (no game data included)"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy", "pillow"]  # numpy + Pillow: ui_* decode and render
 
 [project.scripts]
 storm-re = "storm_re.cli:main"

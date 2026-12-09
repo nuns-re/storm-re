@@ -174,11 +174,26 @@ storm_state_surface ccBattle limit=20
 Story scene roots and message lookup are in `docs/reference/storm4-1.09.md`; use `resolve`
 before reading a decompile, and `symbolize` before quoting code.
 
+### Switch ↔ PC and matched decomp (s4sw)
+
+```text
+storm_resolve <name> build=s4sw     # matched-decomp name + `unit <path> @<commit>`
+storm_pair    <pc rva> build=s4     # PC↔Switch pair: method, score, judge class
+storm_twins   <rva> build=s4sw      # byte-identical functions; check before trusting a pair
+storm_unit    <name> build=s4       # unit + commit + judge class, through the pair
+```
+
+`map s4 → s4sw` reports `pair-verified` (BYTES_EXACT/RELOC_ONLY) or
+`pair-<strong|name|bytes|weak>`, and `name+pair-…` when both agree. A small
+function can have byte-identical twins: run `storm_twins` before acting on a
+pair or a judge class. `role_*` names are labels with evidence, not real names.
+
 ## Build aliases
 
 `s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1`
 (Steam exe, alias `s1-clean`), `s1-modded` (community mod, patch_diff only),
-`s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64).
+`s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64), `s4sw` (Storm 4
+Switch main; DB-only until imported into Ghidra).
 
 Limits: `s4-107` has only the manual names and no BSim export; the 1.06 BSim
 export is partial; `trilogy` is name/BSim target only, not a PC runtime.

@@ -46,6 +46,12 @@ def load_decomp(
             # Poisoned entry from an older version or a bad address: drop it.
             db.cache_delete(res.sha256, res.rva, CACHE_KIND, CACHE_PARAMS, version)
 
+    row = db.get_build(res.build)
+    if row is not None and row["source"] == "file":
+        raise MCPError(
+            f"{res.build} is not in the Ghidra project yet: resolve, map, find and "
+            "show work from the DB; decompile/xrefs need the import"
+        )
     if client is None:
         raise MCPError("no backend client (use --refresh/--no-cache only with MCP access)")
     raw = client.call_tool(

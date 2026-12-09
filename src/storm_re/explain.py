@@ -6,7 +6,7 @@ from . import config
 from .db import DB
 from .decomp import load_decomp
 from .mapper import map_name
-from .mcp import MCPClient
+from .mcp import MCPClient, MCPError
 from .resolve import resolve
 from .summarize import summarize
 from .symbolize import symbolize_code
@@ -23,7 +23,13 @@ def explain(
 ) -> dict:
     build_alias = config.canonical_build(build)
     res = resolve(db, target, build_alias)
-    raw, info = load_decomp(db, client, res)
+    try:
+        raw, info = load_decomp(db, client, res)
+    except MCPError as exc:
+        row = db.get_build(build_alias)
+        if row is None or row["source"] != "file":
+            raise
+        raw, info = {}, {"hit": False, "skipped": str(exc)}
     summary = summarize(raw, "summary")
     code, mapping, unresolved = symbolize_code(
         db, build_alias, raw.get("code") or "", base=res.base
@@ -31,7 +37,12 @@ def explain(
     shown, truncated = truncate(code, max_bytes)
     name = res.name or target
     maps, missing = [], []
-    for other in ("s4-debug", "s4-107", "s1", "s3"):
+    others = ["s4-debug", "s4-107", "s1", "s3"]
+    if build_alias == "s4":
+        others.insert(0, "s4sw")
+    elif build_alias == "s4sw":
+        others = ["s4", "trilogy"]
+    for other in others:
         if other == build_alias:
             continue
         try:
@@ -54,6 +65,8 @@ def explain(
         "strings": summary["strings"],
         "data_refs": summary["data_refs"],
         "maps": [m.as_dict() for m in maps[:6]],
+        "matched_unit": res.matched_unit,
+        "annotations": res.annotations,
         "unmapped": missing,
         "code": shown,
         "truncated": truncated,
@@ -64,5 +77,5 @@ def explain(
         "notes": [
             "Static view; confirm runtime behavior with a replay trace/snap.",
             "Prefer this over separate resolve/decomp/symbolize/xrefs calls.",
-        ],
+        ] + ([info["skipped"]] if info.get("skipped") else []),
     }

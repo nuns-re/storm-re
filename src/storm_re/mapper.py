@@ -10,7 +10,9 @@ from .resolve import ResolveError, resolve
 from .text import fmt_addr
 
 CONF_SCORE = {"high": 0.9, "medium": 0.7, "low": 0.5, "": 0.4}
-METHOD_RANK = {"bsim-direct": 4, "bsim-trilogy": 2, "name": 5, "rva": 1}
+METHOD_RANK = {
+    "pair-verified": 6, "bsim-direct": 4, "bsim-trilogy": 2, "name": 5, "rva": 1,
+}
 
 
 def _priority(method: str, score: float) -> int:
@@ -20,6 +22,8 @@ def _priority(method: str, score: float) -> int:
     """
     if method == "name":
         return METHOD_RANK["name"] if confidence_for(score) in ("high", "medium") else 3
+    if method.startswith("pair-") and method not in METHOD_RANK:
+        return 4  # judged-unverified worklist pair: as strong as direct BSim
     return METHOD_RANK.get(method, 1)
 
 
@@ -94,6 +98,10 @@ def map_name(
     for edge in db.bsim_reverse(to_alias, from_alias, a.rva):
         candidates.append((int(edge["rva"]), float(edge["similarity"]), "bsim-direct"))
 
+    # PC <-> Switch worklist pairs (s4 <-> s4sw), both directions.
+    for row in db.pairs_for(from_alias, a.rva, to_alias):
+        candidates.append((int(row["rva"]), float(row["score"]), row["method"]))
+
     # Trilogy-mediated edges.
     trilogy: dict[int, float] = {}
     for edge in db.bsim_for(from_alias, a.rva):
@@ -127,6 +135,10 @@ def map_name(
     to_rva, score, method = max(
         candidates, key=lambda c: (_priority(c[2], c[1]), c[1])
     )
+    if not method.startswith("pair-"):
+        agree = [c for c in candidates if c[0] == to_rva and c[2].startswith("pair-")]
+        if agree:  # name/BSim and the worklist pair agree: report both
+            method = f"{method}+{max(agree, key=lambda c: c[1])[2]}"
     result = MapResult(
         name=name,
         from_build=from_alias,

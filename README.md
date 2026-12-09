@@ -20,7 +20,7 @@ bounded summary instead of a raw xref/callee dump.
 
 | Path | What |
 |---|---|
-| `src/storm_re/` | CLI + MCP server (Python 3.11+, stdlib only) |
+| `src/storm_re/` | CLI + MCP server (Python 3.11+; numpy and Pillow for the `ui_*` tools) |
 | `docs/formats/` | CPK, xfbin and param-table layouts |
 | `docs/reference/` | known Storm 4 1.09 addresses, struct offsets, input bits |
 | `docs/agent-guide.md` | tool selection and workflows for LLM agents |
@@ -75,6 +75,14 @@ Config file: `$STORM_RE_CONFIG`, else `$XDG_CONFIG_HOME/storm-re/config.toml`
 | `hot_json` | `STORM_RE_HOT` | `hot.json` in the repo | hot-set topics for `index` |
 | `assets_root` | `STORM_RE_ASSETS` | `~/storm-cpk-extracted` | your extracted CPK tree |
 | `assets_win_root` | `STORM_RE_ASSETS_WIN` | (off) | Windows mirror reported as `win_path` |
+| `s4_swmerge_dir` | `STORM_RE_S4_SWMERGE` | (off) | `counted.tsv` (`unit<TAB>symbol=addr`), optional `merged.tsv` / `baseline-broken.tsv` |
+| `s4_decomp_repo` | `STORM_RE_S4_REPO` | (off) | git repo whose `main` holds the matched units (unit path + last commit) |
+| `s4_worklist` | `STORM_RE_S4_WORKLIST` | (off) | PC↔Switch pair TSV (`key`, `name`, `sw_addr`, `pc_rva`, `pair_conf`, `pair_via`, `pc_bytes_class`, …) |
+| `s4_judged` | `STORM_RE_S4_JUDGED` | (off) | TSV `key`, `v6_class`: newer judge classes that override the worklist |
+| `s4sw_bsim_names` | `STORM_RE_S4SW_BSIM_NAMES` | (off) | CSV `rva,name,confidence,method` |
+| `s4sw_features` / `s4_funcs` | `STORM_RE_S4SW_FEATURES` / `STORM_RE_S4_FUNCS` | (off) | function extents for `twins` (JSONL `rva`,`size` / TSV `rva`,`size`); PC also uses `.pdata` |
+| `annotations_tsv` | `STORM_RE_ANNOTATIONS` | (off) | role labels: `build module addr kind label evidence source` |
+| `exclude_unit_prefixes` / `exclude_name_patterns` / `exclude_source_tag` | `STORM_RE_EXCLUDE_UNITS` / `_NAMES` / `_TAG` | (none) | keep material out of the DB (comma-separated) |
 
 Ghidra program names carry a per-project hash suffix (`/NSUNS4_release.exe-75912b`).
 Point each build alias at your own import:
@@ -110,7 +118,7 @@ Every source is optional; missing ones are skipped by `init`.
 
 | command | purpose |
 |---|---|
-| `init` | discover programs, SHA-256 and image base; ingest nucc/manual/trilogy symbols |
+| `init` | discover programs, SHA-256 and image base; ingest nucc/manual/trilogy symbols and the optional matching-decomp inputs |
 | `builds` | alias → program, sha, base, symbol/cache counts |
 | `resolve <va\|rva\|name>` | one build-verified symbol |
 | `decomp <target>` | bounded decompile summary; cached |
@@ -131,6 +139,10 @@ Every source is optional; missing ones are skipped by `init`.
 | `export <topic> --out FILE` | markdown report from indexed facts |
 | `find <query>` | symbol index, strings, or code search |
 | `asset_index` / `asset_find` / `asset_info` | index and inspect your extracted CPK tree; parses xfbin chunk tables |
+| `ui_index` / `ui_find` / `ui_text` / `ui_dump` / `ui_render` | find a UI element (assets, code, text), decode xfbin UI chunks, render sprites/clumps/anm layouts/compose specs to PNG + HTML |
+| `twins <target>` | functions in the same build with identical code bytes (ICF twins); arm64 also lists same-shape twins with masked branch/address targets |
+| `pair <target> -b s4\|s4sw` | the PC↔Switch pair of a function: both names, method, score, judge class |
+| `unit <target>` | matched decomp unit path + commit + provenance + judge class (never the source body) |
 | `stat` | cache hit/size/savings |
 
 Global: `--db`, `--mcp`, `--json`, `--quiet`, `--timeout`, `--no-cache`.
@@ -177,11 +189,15 @@ workflows.
 
 `s4` (1.09), `s4-debug` (1.06), `s4-107`, `s3`/`s3hd`, `s3fb`, `s2`, `s1` (Steam
 exe, alias `s1-clean`), `s1-modded` (community mod, patch_diff only), `s1-debug`, `connections`, `revolution`, `trilogy` (Switch arm64,
-name/BSim source only). Defined in `src/storm_re/config.py`.
+name/BSim source only), `s4sw` (Storm 4 Switch main as ELF; set `[builds.s4sw] file`; it
+works from the DB until you import it into Ghidra). Defined in `src/storm_re/config.py`.
 
 ## Symbol precedence
 
-`manual` (rank 3) > `nucc` (rank 2) > `trilogy` (rank 2) > Ghidra (rank 1).
+`manual` = `s4decomp` (rank 3) > `nucc` = `trilogy` = `s4sw-pair` = `annot` (rank 2) >
+`bsim` = Ghidra (rank 1). `s4decomp` names come from byte-matched decomp units;
+`s4sw-pair` names cross from Switch to PC only through BYTES_EXACT/RELOC_ONLY pairs;
+`annot` names are `role_*` labels you supply with evidence, not real names.
 
 ## Cache
 

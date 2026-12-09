@@ -12,10 +12,14 @@ from storm_re import mcp_server
 class ToolSchemaTests(unittest.TestCase):
     def test_tool_count(self):
         names = [t["name"] for t in mcp_server.TOOLS]
-        self.assertEqual(len(names), 22)
-        self.assertEqual(len(set(names)), 22)
+        self.assertEqual(len(names), 30)
+        self.assertEqual(len(set(names)), 30)
         self.assertIn("storm_show", names)
         self.assertIn("storm_symbolize", names)
+        self.assertIn("storm_ui_find", names)
+        self.assertIn("storm_ui_render", names)
+        for new in ("storm_twins", "storm_pair", "storm_unit"):
+            self.assertIn(new, names)
         self.assertIn("storm_state_surface", names)
         self.assertIn("storm_write_sites", names)
         self.assertIn("storm_input_path", names)
@@ -50,10 +54,9 @@ class ToolSchemaTests(unittest.TestCase):
             self.assertIn("title", tool)
             self.assertIn("annotations", tool)
             self.assertIn("outputSchema", tool)
-            if tool["name"] != "storm_export":
-                self.assertTrue(tool["annotations"]["readOnlyHint"])
-        export = next(t for t in mcp_server.TOOLS if t["name"] == "storm_export")
-        self.assertFalse(export["annotations"]["readOnlyHint"])
+            # only tools that write files (a report, UI renders, the UI index) may drop readOnlyHint
+            writers = {"storm_export", "storm_ui_render", "storm_ui_index"}
+            self.assertEqual(not tool["annotations"]["readOnlyHint"], tool["name"] in writers, tool["name"])
 
     def test_resources_and_prompts(self):
         res = mcp_server.handle_request({"jsonrpc": "2.0", "id": 10, "method": "resources/list"})
@@ -70,7 +73,7 @@ class ToolSchemaTests(unittest.TestCase):
 
     def test_tools_list(self):
         resp = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(resp["result"]["tools"]), 22)
+        self.assertEqual(len(resp["result"]["tools"]), 30)
 
     def test_unknown_tool(self):
         resp = mcp_server.handle_request(

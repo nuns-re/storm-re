@@ -42,6 +42,8 @@ class Resolution:
     candidates: list[dict] = field(default_factory=list)
     conflicts: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    matched_unit: dict | None = None
+    annotations: list[dict] = field(default_factory=list)
 
     @property
     def va(self) -> int:
@@ -62,6 +64,8 @@ class Resolution:
             "candidates": self.candidates,
             "conflicts": self.conflicts,
             "notes": self.notes,
+            "matched_unit": self.matched_unit,
+            "annotations": self.annotations,
         }
 
 
@@ -145,6 +149,23 @@ def _ambiguous(query: str, grouped: dict[int, list]) -> Ambiguous:
 
 
 def resolve(
+    db: DB,
+    target: str,
+    build: str = config.DEFAULT_BUILD,
+    addr_kind: str | None = None,
+) -> Resolution:
+    res = _resolve(db, target, build, addr_kind)
+    try:
+        from .s4work import annotations_at, unit_for
+
+        res.matched_unit = unit_for(db, res.build, res.rva)
+        res.annotations = annotations_at(db, res.build, res.rva)
+    except Exception:  # older DB without the s4work tables
+        pass
+    return res
+
+
+def _resolve(
     db: DB,
     target: str,
     build: str = config.DEFAULT_BUILD,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import glob
 from pathlib import Path
 
@@ -68,11 +69,28 @@ def discover(db, client, quiet: bool = False) -> dict:
     listing = client.call_tool("list_project_binaries", {})
     programs = listing.get("programs", listing if isinstance(listing, list) else [])
     by_name = {p.get("name"): p for p in programs if p.get("name")}
+    by_file = {p.get("file_path"): p for p in programs if p.get("file_path")}
 
     found, missing = [], []
     for alias, meta in config.BUILDS.items():
         program = meta["program"]
         p = by_name.get(program)
+        local = Path(meta["file"]).expanduser() if meta.get("file") else None
+        if not p and local:
+            p = by_file.get(str(local))
+            program = p["name"] if p else program
+        if not p and local and local.exists():
+            # File-backed build: resolve/map/names work from the DB; no decompile.
+            sha = hashlib.sha256(local.read_bytes()).hexdigest()
+            db.upsert_build(
+                alias, program, sha256=sha, base=config.BUILD_BASES.get(alias, 0),
+                arch="file", source="file", indexed=0, present=1,
+                description=meta.get("desc", "") + " [not in Ghidra project]",
+            )
+            found.append(alias)
+            if not quiet:
+                print(f"  {alias:<12} {str(local):<34} {sha[:12]} (file only, not in Ghidra)")
+            continue
         if not p:
             missing.append(alias)
             db.upsert_build(
@@ -263,6 +281,9 @@ def ingest_symbols(db, quiet: bool = False) -> dict:
     nucc = ingest_nucc(db, config.nucc_root(), quiet=quiet)
     manual = ingest_manual(db, config.manual_root(), quiet=quiet)
     trilogy = ingest_trilogy(db, config.trilogy_tsv(), quiet=quiet)
+    from .s4work import ingest_s4work
+
+    s4work = ingest_s4work(db, quiet=quiet)
 
     inherited = {}
     for alias, meta in config.BUILDS.items():
@@ -286,6 +307,7 @@ def ingest_symbols(db, quiet: bool = False) -> dict:
         "nucc": nucc,
         "manual": manual,
         "trilogy": trilogy,
+        "s4work": s4work,
         "inherited": inherited,
         "versions": versions,
     }

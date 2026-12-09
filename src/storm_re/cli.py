@@ -7,6 +7,7 @@ import json
 import sys
 
 from . import __version__, commands
+from .ui import commands as ui_commands
 from .db import DBError
 from .mcp import MCPError
 from .resolve import ResolveError
@@ -153,6 +154,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--max-bytes", type=int, default=8000)
     sp.set_defaults(func=commands.cmd_explain)
 
+    for verb, helptext, fn in (
+        ("twins", "ICF twins: functions with identical code bytes", commands.cmd_twins),
+        ("pair", "PC<->Switch pair (s4/s4sw) with method/score/verdict", commands.cmd_pair),
+        ("unit", "matched decomp unit + commit + judge class", commands.cmd_unit),
+    ):
+        sp = sub.add_parser(verb, parents=[common], help=helptext)
+        sp.add_argument("target")
+        sp.add_argument("-b", "--build", default="s4")
+        sp.add_argument("--addr-kind", choices=["va", "rva"])
+        if verb == "twins":
+            sp.add_argument("--limit", type=int, default=50)
+        sp.set_defaults(func=fn)
+
     sp = sub.add_parser("stat", parents=[common], help="database and cache statistics")
     sp.set_defaults(func=commands.cmd_stat)
 
@@ -213,6 +227,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("path", help="path under the game root, or entry path inside its CPK")
     sp.add_argument("--max-chunks", type=int, default=200)
     sp.set_defaults(func=commands.cmd_asset_info)
+
+    ui_commands.add_parsers(sub, common)
 
     return p
 

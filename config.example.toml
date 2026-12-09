@@ -15,9 +15,24 @@ mcp_url = "http://127.0.0.1:8770/mcp"          # pyghidra-mcp endpoint
 # assets_root = "~/storm-cpk-extracted"         # <root>/<game>/<cpk dir>/<cpk name>/<entry>
 # assets_win_root = 'D:\storm-cpk-extracted'    # reported as win_path; unset = off
 
+# Matching-decomp inputs (all optional; see README "Configuration")
+# s4_swmerge_dir = "/path/to/merge-state"     # counted.tsv, merged.tsv, baseline-broken.tsv
+# s4_decomp_repo = "/path/to/decomp.git"      # main holds the matched units
+# s4_worklist = "/path/to/worklist.tsv"       # PC<->Switch pairs
+# s4_judged = "/path/to/judged.tsv"           # key, v6_class overrides
+# s4sw_bsim_names = "/path/to/switch.names.csv"
+# s4sw_features = "/path/to/switch.features.jsonl"   # rva, size per function
+# s4_funcs = "/path/to/pc-functions.tsv"      # rva, size per function (adds .pdata-less leaves)
+# annotations_tsv = "/path/to/annotations.tsv"
+# exclude_unit_prefixes = "src/thirdparty/"   # comma-separated
+# exclude_name_patterns = ""
+# exclude_source_tag = ""
+
 # Ghidra program names carry a per-project hash suffix. Point each alias you use
 # at your own import (see `bin/storm-re builds`). Unlisted aliases keep defaults.
 # [builds.s4]
 # program = "/NSUNS4_release.exe-xxxxxx"
+# [builds.s4sw]
+# file = "/path/to/switch/main.elf"            # file-backed until imported
 # [builds.s3]
 # program = "/NSUNS3.exe-xxxxxx"
